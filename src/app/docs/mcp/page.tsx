@@ -154,14 +154,6 @@ export default function McpPage() {
         description="Le serveur MCP de Zendou permet à votre assistant IA (Claude Desktop, Claude Code, Cursor, tout client MCP) d'envoyer un email, de consulter votre solde, de relire le journal des envois et de vérifier l'état de vos domaines."
       />
 
-      <div className="mb-10">
-        <Callout variant="info" title="Bientôt disponible sur npm">
-          Le paquet <code>@zendou/mcp</code> n&rsquo;est pas encore publié sur
-          npm : les commandes ci-dessous ne fonctionneront qu&rsquo;une fois
-          le paquet disponible. Cette page décrit la configuration prévue.
-        </Callout>
-      </div>
-
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Qu&rsquo;est-ce que le serveur MCP Zendou&nbsp;?
       </h2>
