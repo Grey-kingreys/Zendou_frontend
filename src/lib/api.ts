@@ -12,12 +12,23 @@ export const API_BASE_URL =
 export class ApiError extends Error {
   status: number;
   code?: string;
+  /** Champ fautif (ex. "payerIdentifier"), present sur certaines 400. */
+  field?: string;
+  /** Date ISO a partir de laquelle reessayer (409 RETRY_LOCKED, vague 24). */
+  retryAfter?: string;
 
-  constructor(status: number, message: string, code?: string) {
+  constructor(
+    status: number,
+    message: string,
+    code?: string,
+    extra?: { field?: string; retryAfter?: string }
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.field = extra?.field;
+    this.retryAfter = extra?.retryAfter;
   }
 }
 
@@ -41,6 +52,14 @@ function extractCode(body: unknown): string | undefined {
     if (typeof code === "string" && code.trim().length > 0) {
       return code;
     }
+  }
+  return undefined;
+}
+
+function extractString(body: unknown, key: string): string | undefined {
+  if (body && typeof body === "object" && key in body) {
+    const value = (body as Record<string, unknown>)[key];
+    if (typeof value === "string" && value.trim().length > 0) return value;
   }
   return undefined;
 }
@@ -73,7 +92,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(
       response.status,
       extractMessage(body, `Erreur ${response.status}`),
-      extractCode(body)
+      extractCode(body),
+      {
+        field: extractString(body, "field"),
+        retryAfter: extractString(body, "retryAfter"),
+      }
     );
   }
 

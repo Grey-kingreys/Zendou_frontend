@@ -128,6 +128,7 @@ const CREDIT_REASON_LABELS: Record<string, string> = {
   WELCOME_BONUS: "Crédit de bienvenue",
   ADMIN_GRANT: "Avoir administrateur",
   SEND: "Envoi d'email",
+  TOPUP_REFUND: "Remboursement de recharge",
 };
 
 export function creditReasonLabelFr(reason: string): string {

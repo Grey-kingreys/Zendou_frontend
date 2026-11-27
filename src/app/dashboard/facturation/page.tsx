@@ -4,6 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Badge from "@/components/dashboard/Badge";
 import CopyField from "@/components/dashboard/CopyField";
+import HubCheckout from "@/components/dashboard/HubCheckout";
+import HubOrderHistory from "@/components/dashboard/HubOrderHistory";
+import { hubApi } from "@/lib/billing-hub";
 import { api, ApiError } from "@/lib/api";
 import {
   formatDateTimeShortFr,
@@ -20,6 +23,7 @@ import type {
   BalanceSummary,
   CreditEntryItem,
   CreditPack,
+  HubMethodsResponse,
   PaginatedCreditEntries,
   PaymentMethodItem,
   TopUpMethod,
@@ -173,6 +177,10 @@ export default function DashboardFacturationPage() {
   >(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
 
+  // Paiement par le hub : `null` = chargement ; une erreur de la route vaut
+  // « désactivé » (le circuit manuel reste alors exactement tel quel).
+  const [hub, setHub] = useState<HubMethodsResponse | null>(null);
+
   const [ledgerPage, setLedgerPage] = useState(1);
   const [ledger, setLedger] = useState<PaginatedCreditEntries | null>(null);
   const [ledgerError, setLedgerError] = useState<string | null>(null);
@@ -214,6 +222,21 @@ export default function DashboardFacturationPage() {
         );
       });
 
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    hubApi
+      .methods()
+      .then((data) => {
+        if (active) setHub(data);
+      })
+      .catch(() => {
+        if (active) setHub({ enabled: false, methods: [] });
+      });
     return () => {
       active = false;
     };
@@ -284,6 +307,9 @@ export default function DashboardFacturationPage() {
   const purchasablePacks = packs?.filter((pack) => pack.purchasable) ?? [];
   const selectedPaymentMethod =
     paymentMethods?.find((pm) => pm.method === selectedMethod) ?? null;
+
+  const hubActive = hub?.enabled === true && hub.methods.length > 0;
+  const manualActive = hub !== null && !hubActive;
 
   const refLength = transactionRef.trim().length;
   const formValid =
@@ -387,11 +413,22 @@ export default function DashboardFacturationPage() {
           Recharger
         </h2>
 
-        {paymentMethods === null && !overviewError && (
+        {(hub === null ||
+          (manualActive && paymentMethods === null && !overviewError)) && (
           <p className="text-sm text-[#9BA1A8]">Chargement...</p>
         )}
 
-        {paymentMethods !== null && paymentMethods.length === 0 && (
+        {hubActive && purchasablePacks.length > 0 && (
+          <HubCheckout packs={purchasablePacks} methods={hub.methods} />
+        )}
+
+        {hubActive && packs !== null && purchasablePacks.length === 0 && (
+          <p className="rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13.5px] text-[#F5C177]">
+            Aucun pack n&rsquo;est disponible à l&rsquo;achat pour le moment.
+          </p>
+        )}
+
+        {manualActive && paymentMethods !== null && paymentMethods.length === 0 && (
           <div className="rounded-2xl border border-dashed border-white/[0.13] bg-white/[0.015] px-6 py-12 text-center">
             <h3 className="mb-2 font-heading text-base font-semibold text-[#EDEEF0]">
               La recharge par Mobile Money n&rsquo;est pas encore ouverte
@@ -404,7 +441,8 @@ export default function DashboardFacturationPage() {
           </div>
         )}
 
-        {paymentMethods !== null &&
+        {manualActive &&
+          paymentMethods !== null &&
           paymentMethods.length > 0 &&
           purchasablePacks.length === 0 && (
             <p className="rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13.5px] text-[#F5C177]">
@@ -413,7 +451,8 @@ export default function DashboardFacturationPage() {
             </p>
           )}
 
-        {paymentMethods !== null &&
+        {manualActive &&
+          paymentMethods !== null &&
           paymentMethods.length > 0 &&
           purchasablePacks.length > 0 && (
             <div className="rounded-2xl border border-white/[0.09] bg-[#0C0D0F] p-5 sm:p-6">
@@ -570,6 +609,8 @@ export default function DashboardFacturationPage() {
             </div>
           )}
       </section>
+
+      {hubActive && <HubOrderHistory methods={hub.methods} />}
 
       {/* --- Historique des demandes ------------------------------------------ */}
       <section className="mb-8">

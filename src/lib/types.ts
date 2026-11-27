@@ -600,3 +600,60 @@ export interface AdminEmailStats {
   byStatus: AdminStatusBreakdown;
   generatedAt: string;
 }
+
+// --- Paiement par le hub Djomy (vague 24, contrat d'API figé) ---------------
+
+export type HubMethodId =
+  | "OM"
+  | "MOMO"
+  | "KULU"
+  | "PAYCARD"
+  | "SOUTRA_MONEY"
+  | "CARD";
+
+export type HubIdentifierKind = "PHONE" | "ACCOUNT" | "NONE";
+
+export interface HubMethod {
+  id: HubMethodId;
+  label: string;
+  identifier: HubIdentifierKind;
+}
+
+export interface HubMethodsResponse {
+  enabled: boolean;
+  methods: HubMethod[];
+}
+
+export type OrderStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+export type OrderNext =
+  | "REDIRECT"
+  | "OTP"
+  | "WAIT"
+  | "DONE"
+  | "CONFIRMING"
+  | "FAILED";
+
+export interface Order {
+  id: string;
+  packId: string;
+  credits: number;
+  amountGnf: number;
+  method: HubMethodId;
+  status: OrderStatus;
+  hubStatus: string | null;
+  next: OrderNext;
+  redirectUrl: string | null;
+  attempt: number;
+  failureReason: string | null;
+  retryAfter: string | null;
+  createdAt: string;
+  paidAt: string | null;
+}
+
+export interface PaginatedOrders {
+  items: Order[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
