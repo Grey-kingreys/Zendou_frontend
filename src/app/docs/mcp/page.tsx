@@ -329,6 +329,48 @@ export default function McpPage() {
         <CodeBlock code={CURSOR_JSON} label=".cursor/mcp.json" />
       </ConfigBlock>
 
+      <ConfigBlock
+        title="Formulaire graphique (Claude Code dans VS Code, autres clients)"
+        intro={
+          <>
+            Si votre client propose un formulaire «&nbsp;Add MCP server&nbsp;»,
+            remplissez-le ainsi&nbsp;:
+          </>
+        }
+      >
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-[1.7] text-[#9BA1A8]">
+          <li>
+            <strong className="text-[#EDEEF0]">Name</strong> : <code>zendou</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Transport</strong> : Local command (stdio)
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Command</strong> : <code>npx</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Arguments</strong> (un par ligne) :{" "}
+            <code>-y</code> puis <code>@zendou/mcp</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Environment variables</strong> (une par
+            ligne, sans guillemets) : <code>ZENDOU_API_KEY=zd_live_VOTRE_CLE</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Scope</strong> : Local ou User
+          </li>
+        </ul>
+        <p className="text-[15px] leading-[1.7] text-[#9BA1A8]">
+          Évitez le scope «&nbsp;Project&nbsp;» : il écrit un fichier{" "}
+          <code>.mcp.json</code> dans le projet, avec votre clé en clair, qui
+          risque d&rsquo;être committé. Après l&rsquo;ajout, ouvrez une nouvelle
+          conversation pour que les outils soient chargés. Sous Windows, si{" "}
+          <code>npx</code> ne démarre pas, mettez <code>cmd</code> en commande et{" "}
+          <code>/c</code>, <code>npx</code>, <code>-y</code>,{" "}
+          <code>@zendou/mcp</code> en arguments.
+        </p>
+      </ConfigBlock>
+
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Les neuf outils (version 0.2.0)
       </h2>
