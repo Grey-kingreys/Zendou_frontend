@@ -129,7 +129,25 @@ const CREDIT_REASON_LABELS: Record<string, string> = {
   ADMIN_GRANT: "Avoir administrateur",
   SEND: "Envoi d'email",
   TOPUP_REFUND: "Remboursement de recharge",
+  SEND_REFUND: "Remboursement (envoi échoué)",
 };
+
+/**
+ * Libellé d'un pack à partir de son identifiant brut, quand le catalogue n'est
+ * pas disponible (admin) ou ne le contient plus. Couvre les packs historiques
+ * (starter, growth) et les packs `pack-<montant>`.
+ */
+export function packIdLabelFr(packId: string): string {
+  if (!packId) return packId;
+  const amount = /^pack-(\d+)$/.exec(packId);
+  if (amount) {
+    const formatted = Number(amount[1])
+      .toString()
+      .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return `${formatted} GNF`;
+  }
+  return packId.charAt(0).toUpperCase() + packId.slice(1);
+}
 
 export function creditReasonLabelFr(reason: string): string {
   return CREDIT_REASON_LABELS[reason] ?? reason;

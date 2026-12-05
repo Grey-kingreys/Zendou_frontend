@@ -96,6 +96,21 @@ const TOOLS: { name: string; role: string; key: string }[] = [
     role: "Donne le statut d'un domaine et les enregistrements DNS à créer.",
     key: "Clé avec lecture",
   },
+  {
+    name: "get_credit_history",
+    role: "Liste l'historique des crédits (recharges, envois, remboursements), avec pagination (page, limit).",
+    key: "Clé avec lecture",
+  },
+  {
+    name: "add_domain",
+    role: "Ajoute un domaine et rend les enregistrements DNS à copier chez votre hébergeur.",
+    key: "Clé avec gestion des domaines",
+  },
+  {
+    name: "verify_domain",
+    role: "Lance la vérification DNS d'un domaine déjà ajouté.",
+    key: "Clé avec gestion des domaines",
+  },
 ];
 
 const ERRORS: { status: string; cause: string; fix: string }[] = [
@@ -109,6 +124,12 @@ const ERRORS: { status: string; cause: string; fix: string }[] = [
     cause:
       "Outil de lecture appelé avec une clé créée sans la lecture. Message : « Cette clé API n'a pas l'autorisation de lecture : créez une clé avec la lecture autorisée. »",
     fix: "La lecture ne peut pas être ajoutée après coup : créez une nouvelle clé en cochant « Autoriser la lecture », puis remplacez la clé de la configuration.",
+  },
+  {
+    status: "403 (domaines)",
+    cause:
+      "add_domain ou verify_domain appelé avec une clé créée sans la gestion des domaines.",
+    fix: "Cette permission ne peut pas être ajoutée après coup : créez une nouvelle clé valable pour tous les domaines en cochant « Gestion des domaines ».",
   },
   {
     status: "403 (hors portée)",
@@ -197,6 +218,15 @@ export default function McpPage() {
           <span className="text-[#8AA4FF]">3.</span>
           <span>
             Copiez la clé : elle n&rsquo;est affichée qu&rsquo;une fois.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#8AA4FF]">+</span>
+          <span>
+            Pour que l&rsquo;assistant puisse ajouter un domaine et lancer sa
+            vérification, cochez{" "}
+            <strong>Gestion des domaines</strong> (clé valable pour tous les
+            domaines uniquement).
           </span>
         </li>
       </ol>
@@ -300,7 +330,7 @@ export default function McpPage() {
       </ConfigBlock>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
-        Les six outils
+        Les neuf outils (version 0.2.0)
       </h2>
       <div className="mb-4">
         <DocsTable minWidth={520}>
@@ -380,10 +410,12 @@ export default function McpPage() {
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#35D07F]">✓</span>
           <span>
-            <strong>Aucune suppression ni création.</strong> Le serveur
-            n&rsquo;écrit rien d&rsquo;autre que l&rsquo;envoi d&rsquo;un
-            email : il ne peut ni créer ni supprimer un domaine, une clé ou un
-            identifiant SMTP, ni recharger des crédits.
+            <strong>Aucune suppression.</strong> Aucun outil ne supprime un
+            domaine, une clé ou un identifiant SMTP, et le serveur ne peut
+            pas recharger de crédits. Il n&rsquo;écrit que l&rsquo;envoi
+            d&rsquo;un email et, avec la permission «&nbsp;Gestion des
+            domaines&nbsp;», l&rsquo;ajout d&rsquo;un domaine et sa
+            vérification (10 ajouts par heure au plus).
           </span>
         </li>
       </ul>

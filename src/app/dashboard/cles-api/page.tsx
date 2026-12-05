@@ -36,6 +36,7 @@ export default function DashboardClesApiPage() {
   const [name, setName] = useState("");
   const [scope, setScope] = useState<ScopeValue>(DEFAULT_SCOPE);
   const [canRead, setCanRead] = useState(false);
+  const [canManageDomains, setCanManageDomains] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   // 403 spécifique : compte pas encore confirmé. En pratique inatteignable
@@ -102,6 +103,10 @@ export default function DashboardClesApiPage() {
     };
   }, []);
 
+  // La gestion des domaines n'existe que pour une portée « tous les domaines ».
+  const scopeIsSelection = scope.mode === "selected";
+  const manageDomainsChecked = canManageDomains && !scopeIsSelection;
+
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCreateError(null);
@@ -113,6 +118,7 @@ export default function DashboardClesApiPage() {
         name: name.trim(),
         ...scopeToBody(scope),
         ...(canRead ? { canRead: true } : {}),
+        ...(manageDomainsChecked ? { canManageDomains: true } : {}),
       };
       const created = await api.post<CreateApiKeyResponse>("/v1/api-keys", body);
       setRevealedSecret({ kind: "created", data: created });
@@ -120,6 +126,7 @@ export default function DashboardClesApiPage() {
       setName("");
       setScope(DEFAULT_SCOPE);
       setCanRead(false);
+      setCanManageDomains(false);
       loadKeys();
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
@@ -306,6 +313,10 @@ export default function DashboardClesApiPage() {
             {"canRead" in revealedScope && revealedScope.canRead === true && (
               <Badge color="blue" label="Lecture" />
             )}
+            {"canManageDomains" in revealedScope &&
+              revealedScope.canManageDomains === true && (
+                <Badge color="blue" label="Gestion des domaines" />
+              )}
           </div>
           <div className="mb-4 flex flex-col gap-2 rounded-lg border border-white/[0.09] bg-[#0E1013] p-4 sm:flex-row sm:items-center sm:justify-between">
             <code className="min-w-0 flex-1 truncate font-mono text-[14px] text-[#EDEEF0]">
@@ -414,6 +425,52 @@ export default function DashboardClesApiPage() {
               </span>
             </div>
           </label>
+          <label
+            className={`mt-3 flex items-start gap-2.5 rounded-lg border border-white/[0.09] bg-[#0E1013] px-3.5 py-2.5 text-[13.5px] ${
+              scopeIsSelection
+                ? "cursor-not-allowed text-[#70767D]"
+                : "cursor-pointer text-[#EDEEF0]"
+            }`}
+          >
+            <input
+              id="key-can-manage-domains"
+              name="canManageDomains"
+              type="checkbox"
+              checked={manageDomainsChecked}
+              disabled={scopeIsSelection}
+              onChange={(event) => setCanManageDomains(event.target.checked)}
+              aria-labelledby="key-can-manage-domains-label"
+              aria-describedby="key-can-manage-domains-use key-can-manage-domains-final"
+              className="mt-1 accent-[#5B7CFA]"
+            />
+            <div className="min-w-0">
+              <span id="key-can-manage-domains-label">
+                Gestion des domaines
+              </span>
+              <span
+                id="key-can-manage-domains-use"
+                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
+              >
+                Ajouter un domaine et lancer sa vérification (par exemple
+                depuis le serveur MCP). Jamais la suppression. 10 ajouts par
+                heure au plus.
+              </span>
+              {scopeIsSelection && (
+                <span className="mt-1 block text-[12.5px] leading-relaxed text-[#F5C177]">
+                  Indisponible avec une sélection de domaines : cette
+                  permission est réservée aux clés valables pour tous les
+                  domaines.
+                </span>
+              )}
+              <span
+                id="key-can-manage-domains-final"
+                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
+              >
+                Ce réglage est définitif : il ne pourra plus être modifié
+                après la création.
+              </span>
+            </div>
+          </label>
           {createForbidden && (
             <p className="mt-3 rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13.5px] text-[#F5C177]">
               Confirmez votre adresse email avant de créer une clé API.{" "}
@@ -506,6 +563,11 @@ export default function DashboardClesApiPage() {
                         {key.canRead === true && (
                           <div className="mt-1.5 font-normal">
                             <Badge color="blue" label="Lecture" />
+                          </div>
+                        )}
+                        {key.canManageDomains === true && (
+                          <div className="mt-1.5 font-normal">
+                            <Badge color="blue" label="Gestion des domaines" />
                           </div>
                         )}
                       </td>
@@ -609,6 +671,9 @@ export default function DashboardClesApiPage() {
                       />
                       {key.canRead === true && (
                         <Badge color="blue" label="Lecture" />
+                      )}
+                      {key.canManageDomains === true && (
+                        <Badge color="blue" label="Gestion des domaines" />
                       )}
                     </dd>
                   </div>

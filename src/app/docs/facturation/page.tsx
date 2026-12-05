@@ -9,7 +9,7 @@ import { API_V1_BASE_URL } from "@/lib/api-docs";
 export const metadata: Metadata = {
   title: "Facturation - Documentation Zendou",
   description:
-    "Crédits, packs, recharge par Orange Money ou MTN MoMo, et limite journalière d'envoi de l'API Zendou.",
+    "Crédits prépayés, packs, remboursement des envois échoués, recharge Mobile Money, et limite journalière d'envoi de l'API Zendou.",
   alternates: { canonical: "/docs/facturation" },
 };
 
@@ -17,7 +17,7 @@ const TOPUP_REQUEST_EXAMPLE = `curl -X POST ${API_V1_BASE_URL}/billing/topup-req
   -H "Content-Type: application/json" \\
   --cookie "zendou_session=..." \\
   -d '{
-    "packId": "starter",
+    "packId": "pack-15000",
     "method": "ORANGE_MONEY",
     "phoneNumber": "+224 620 00 00 00",
     "transactionRef": "OM.2601.2201.A12345"
@@ -35,9 +35,9 @@ const BALANCE_RESPONSE_EXAMPLE = `{
 
 const TOPUP_RESPONSE_EXAMPLE = `{
   "id": "clx1a2b3c4d5",
-  "packId": "starter",
-  "credits": 15000,
-  "amountGnf": 50000,
+  "packId": "pack-15000",
+  "credits": 4000,
+  "amountGnf": 15000,
   "method": "ORANGE_MONEY",
   "phoneNumber": "+224 620 00 00 00",
   "transactionRef": "OM.2601.2201.A12345",
@@ -71,7 +71,7 @@ export default function FacturationPage() {
       <PageHeader
         eyebrow="RÉFÉRENCE API"
         title="Facturation"
-        description="Zendou fonctionne par crédits prépayés : 1 crédit = 1 email accepté par l'API. Pas d'abonnement, pas de carte bancaire internationale - la recharge se fait en Orange Money ou MTN MoMo."
+        description="Zendou fonctionne par crédits prépayés : 1 crédit = 1 email accepté par l'API. Pas d'abonnement : vous rachetez des crédits quand ils sont épuisés, et ils n'expirent jamais. Paiement par Mobile Money ou par carte."
       />
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
@@ -88,6 +88,19 @@ export default function FacturationPage() {
       </p>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Envoi échoué : remboursement automatique
+      </h2>
+      <p className="mb-10 text-[15px] leading-[1.7] text-[#9BA1A8] text-pretty">
+        Si un envoi échoue de notre côté après toutes les tentatives (statut{" "}
+        <code>FAILED</code>), le crédit débité est recréé automatiquement
+        sur votre solde : une ligne <code>SEND_REFUND</code> apparaît dans
+        l&rsquo;historique, une seule par email. Les envois{" "}
+        <code>REJECTED</code>, <code>BOUNCED</code> (rebond) ou{" "}
+        <code>COMPLAINED</code> (plainte) restent facturés, car l&rsquo;email
+        a bien été pris en charge et traité.
+      </p>
+
+      <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Packs disponibles
       </h2>
       <div className="mb-4">
@@ -96,7 +109,7 @@ export default function FacturationPage() {
             <tr className="border-b border-white/[0.07] text-[12px] tracking-[0.02em] text-[#70767D] uppercase">
               <th className="px-5 py-3 font-medium">Pack</th>
               <th className="px-5 py-3 font-medium">Crédits</th>
-              <th className="px-5 py-3 font-medium">Prix</th>
+              <th className="px-5 py-3 font-medium">Prix par email</th>
               <th className="px-5 py-3 font-medium">Achetable</th>
             </tr>
           </thead>
@@ -108,19 +121,33 @@ export default function FacturationPage() {
               <td className="px-5 py-3 text-[#70767D]">Non</td>
             </tr>
             <tr className="border-b border-white/[0.05]">
-              <td className="px-5 py-3 text-[#EDEEF0]">Starter</td>
-              <td className="px-5 py-3 font-mono text-[#9BA1A8]">15 000</td>
-              <td className="px-5 py-3 font-mono text-[#9BA1A8]">
-                50 000 GNF
-              </td>
+              <td className="px-5 py-3 font-mono text-[#EDEEF0]">5 000 GNF</td>
+              <td className="px-5 py-3 font-mono text-[#9BA1A8]">1 000</td>
+              <td className="px-5 py-3 text-[#9BA1A8]">5 GNF</td>
+              <td className="px-5 py-3 text-[#35D07F]">Oui</td>
+            </tr>
+            <tr className="border-b border-white/[0.05]">
+              <td className="px-5 py-3 font-mono text-[#EDEEF0]">10 000 GNF</td>
+              <td className="px-5 py-3 font-mono text-[#9BA1A8]">2 500</td>
+              <td className="px-5 py-3 text-[#9BA1A8]">4 GNF</td>
+              <td className="px-5 py-3 text-[#35D07F]">Oui</td>
+            </tr>
+            <tr className="border-b border-white/[0.05]">
+              <td className="px-5 py-3 font-mono text-[#EDEEF0]">15 000 GNF</td>
+              <td className="px-5 py-3 font-mono text-[#9BA1A8]">4 000</td>
+              <td className="px-5 py-3 text-[#9BA1A8]">3,75 GNF</td>
+              <td className="px-5 py-3 text-[#35D07F]">Oui</td>
+            </tr>
+            <tr className="border-b border-white/[0.05]">
+              <td className="px-5 py-3 font-mono text-[#EDEEF0]">30 000 GNF</td>
+              <td className="px-5 py-3 font-mono text-[#9BA1A8]">9 000</td>
+              <td className="px-5 py-3 text-[#9BA1A8]">environ 3,33 GNF</td>
               <td className="px-5 py-3 text-[#35D07F]">Oui</td>
             </tr>
             <tr className="last:border-b-0">
-              <td className="px-5 py-3 text-[#EDEEF0]">Growth</td>
-              <td className="px-5 py-3 font-mono text-[#9BA1A8]">30 000</td>
-              <td className="px-5 py-3 font-mono text-[#9BA1A8]">
-                90 000 GNF
-              </td>
+              <td className="px-5 py-3 font-mono text-[#EDEEF0]">50 000 GNF</td>
+              <td className="px-5 py-3 font-mono text-[#9BA1A8]">16 500</td>
+              <td className="px-5 py-3 text-[#9BA1A8]">environ 3,03 GNF</td>
               <td className="px-5 py-3 text-[#35D07F]">Oui</td>
             </tr>
           </tbody>
@@ -128,7 +155,10 @@ export default function FacturationPage() {
       </div>
       <p className="mb-10 text-[13px] text-[#70767D]">
         Prix indicatifs, susceptibles d&rsquo;évoluer. Le catalogue à jour
-        est disponible via <code>GET /v1/billing/packs</code>.
+        est disponible via <code>GET /v1/billing/packs</code>. Les anciens
+        packs Starter et Growth ne sont plus vendus : ils restent listés
+        (<code>legacy: true</code>, <code>purchasable: false</code>) pour
+        libeller les anciennes commandes.
       </p>
 
       <Callout variant="success" title="Les crédits n'expirent pas">
@@ -280,7 +310,8 @@ export default function FacturationPage() {
               </td>
               <td className="px-5 py-3 text-[#9BA1A8]">
                 Historique paginé des mouvements de crédits (recharges,
-                envois).
+                envois, remboursements). Accessible aussi avec une clé API
+                disposant de la permission Lecture.
               </td>
             </tr>
             <tr className="last:border-b-0">
@@ -296,7 +327,8 @@ export default function FacturationPage() {
       </div>
       <p className="mb-12 text-[13px] text-[#70767D]">
         Ces endpoints sont authentifiés par la session du tableau de bord
-        (cookie), pas par une clé API.
+        (cookie). Seuls <code>GET /v1/billing/balance</code> et{" "}
+        <code>GET /v1/billing/entries</code> acceptent aussi une clé API.
       </p>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
