@@ -136,6 +136,34 @@ export default function ClesApiPage() {
       </p>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Permission d&rsquo;envoi
+      </h2>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        La case «&nbsp;Envoi&nbsp;» autorise <code>POST /v1/emails</code>. Elle
+        est <strong>cochée par défaut</strong> pour une clé API : une clé
+        existante garde l&rsquo;envoi. Décochez-la pour une clé qui ne fait que
+        lire ou gérer des domaines. Côté API, <code>POST /v1/api-keys</code>{" "}
+        accepte un champ optionnel <code>canSend</code> (booléen,{" "}
+        <code>true</code> par défaut), renvoyé par la création et la liste des
+        clés. Comme les autres permissions, il est <strong>immuable</strong> et
+        conservé par la rotation.
+      </p>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Une clé sans envoi qui appelle <code>POST /v1/emails</code> reçoit un{" "}
+        <code>403</code> (« Cette clé API n&rsquo;a pas l&rsquo;autorisation
+        d&rsquo;envoyer : créez une clé avec l&rsquo;envoi autorisé. », code{" "}
+        <code>SEND_NOT_ALLOWED</code>), sans email créé ni crédit débité. Le
+        relais SMTP n&rsquo;est pas concerné.
+      </p>
+      <p className="mb-10 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Une clé doit avoir <strong>au moins une permission</strong> parmi
+        l&rsquo;envoi, la lecture et la gestion des domaines : sinon la
+        création répond <code>400</code> avec le message «&nbsp;Une clé doit
+        avoir au moins une permission : envoi, lecture ou gestion des
+        domaines.&nbsp;».
+      </p>
+
+      <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Permission de lecture
       </h2>
       <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
@@ -194,12 +222,21 @@ export default function ClesApiPage() {
                 Domaines du compte et leur statut.
               </td>
             </tr>
-            <tr>
+            <tr className="border-b border-white/[0.05]">
               <td className="px-5 py-3 font-mono text-[13px] text-[#EDEEF0]">
                 GET /v1/domains/:id
               </td>
               <td className="px-5 py-3 text-[#9BA1A8]">
                 Statut d&rsquo;un domaine et enregistrements DNS à créer.
+              </td>
+            </tr>
+            <tr>
+              <td className="px-5 py-3 font-mono text-[13px] text-[#EDEEF0]">
+                GET /v1/billing/entries
+              </td>
+              <td className="px-5 py-3 text-[#9BA1A8]">
+                Historique des mouvements de crédits (recharges, envois,
+                remboursements).
               </td>
             </tr>
           </tbody>
@@ -215,7 +252,7 @@ export default function ClesApiPage() {
         Clé sans permission de lecture
       </h3>
       <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
-        Sur ces quatre routes, une clé créée sans lecture reçoit un{" "}
+        Sur ces cinq routes, une clé créée sans lecture reçoit un{" "}
         <code className="rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-[12.5px]">
           403
         </code>{" "}
@@ -249,6 +286,60 @@ export default function ClesApiPage() {
           vous en avez besoin, et limitez la portée aux domaines utiles.
         </Callout>
       </div>
+
+      <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Permission « Gestion des domaines »
+      </h2>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        À la création, vous pouvez cocher «&nbsp;Gestion des
+        domaines&nbsp;» (décochée par défaut). La clé peut alors appeler{" "}
+        <code>POST /v1/domains</code> (ajouter un domaine) et{" "}
+        <code>POST /v1/domains/:id/check</code> (lancer la vérification DNS).
+        Elle ne peut <strong>jamais</strong> supprimer un domaine : la
+        suppression reste réservée à la session du tableau de bord.
+      </p>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Cette permission est réservée aux clés valables pour{" "}
+        <strong>tous les domaines</strong> : combinée à une sélection de
+        domaines, la création répond <code>400</code>. Côté API,{" "}
+        <code>POST /v1/api-keys</code> accepte un champ optionnel{" "}
+        <code>canManageDomains</code> (booléen, <code>false</code> par défaut),
+        renvoyé par la création et la liste des clés. Comme la lecture, il est
+        <strong> immuable</strong> et conservé par la rotation. Les ajouts de
+        domaine sont limités à 10 par heure et par compte, session et clés
+        confondues. Sans cette permission, une clé reçoit un <code>403</code>{" "}
+        sur ces deux routes.
+      </p>
+      <div className="mb-10">
+        <Callout variant="warning" title="Une clé qui gère les domaines est sensible">
+          Ajouter un domaine consomme votre quota et crée une identité
+          d&rsquo;envoi. N&rsquo;activez cette permission que pour un outil de
+          confiance (par exemple le serveur MCP).
+        </Callout>
+      </div>
+
+      <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Clés pour assistants IA (MCP)
+      </h2>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Une clé créée depuis la page{" "}
+        <strong>Assistants IA (MCP)</strong> du tableau de bord est une clé API
+        ordinaire, marquée <code>purpose: &quot;MCP&quot;</code> (champ
+        optionnel de <code>POST /v1/api-keys</code>, <code>API</code> par
+        défaut, immuable). Elle porte un badge «&nbsp;MCP&nbsp;» dans la liste
+        des clés, avec un lien vers cette page dédiée, qui affiche aussi la
+        configuration à coller dans votre assistant. Sur cette page,
+        l&rsquo;envoi est <strong>décoché par défaut</strong> : un assistant
+        peut être manipulé par un contenu qu&rsquo;il lit. Voir{" "}
+        <Link
+          href="/docs/mcp"
+          className="text-[#8AA4FF] underline underline-offset-2"
+        >
+          Serveur MCP
+        </Link>
+        .
+      </p>
+      <div className="mb-10" />
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Affichage unique
@@ -365,10 +456,11 @@ export default function ClesApiPage() {
                 POST /v1/api-keys
               </td>
               <td className="px-5 py-3 text-[#9BA1A8]">
-                Crée une clé. Corps : <code>{"{ name, domainIds?, canRead? }"}</code>.
+                Crée une clé. Corps : <code>{"{ name, domainIds?, canSend?, canRead?, canManageDomains?, purpose? }"}</code>.
                 La clé complète n&rsquo;est renvoyée que dans cette réponse,
                 avec sa portée (<code>domainScope</code>,{" "}
-                <code>domains</code>) et <code>canRead</code>.
+                <code>domains</code>), <code>canSend</code>, <code>canRead</code>,{" "}
+                <code>canManageDomains</code> et <code>purpose</code>.
               </td>
             </tr>
             <tr className="border-b border-white/[0.05]">

@@ -69,7 +69,7 @@ const TOOLS: { name: string; role: string; key: string }[] = [
   {
     name: "send_email",
     role: "Envoie un email (from, to, subject, html ou text, replyTo, headers).",
-    key: "Toute clé active",
+    key: "Clé avec envoi",
   },
   {
     name: "get_balance",
@@ -96,6 +96,21 @@ const TOOLS: { name: string; role: string; key: string }[] = [
     role: "Donne le statut d'un domaine et les enregistrements DNS à créer.",
     key: "Clé avec lecture",
   },
+  {
+    name: "get_credit_history",
+    role: "Liste l'historique des crédits (recharges, envois, remboursements), avec pagination (page, limit).",
+    key: "Clé avec lecture",
+  },
+  {
+    name: "add_domain",
+    role: "Ajoute un domaine et rend les enregistrements DNS à copier chez votre hébergeur.",
+    key: "Clé avec gestion des domaines",
+  },
+  {
+    name: "verify_domain",
+    role: "Lance la vérification DNS d'un domaine déjà ajouté.",
+    key: "Clé avec gestion des domaines",
+  },
 ];
 
 const ERRORS: { status: string; cause: string; fix: string }[] = [
@@ -105,10 +120,22 @@ const ERRORS: { status: string; cause: string; fix: string }[] = [
     fix: "Vérifiez ZENDOU_API_KEY dans la configuration du client MCP, puis redémarrez le client. Si la clé a été révoquée, créez-en une nouvelle.",
   },
   {
+    status: "403 (envoi)",
+    cause:
+      "send_email appelé avec une clé créée sans la permission d'envoi (code SEND_NOT_ALLOWED). Message : « Cette clé API n'a pas l'autorisation d'envoyer : créez une clé avec l'envoi autorisé. » Aucun email n'est créé et aucun crédit n'est débité.",
+    fix: "L'envoi ne peut pas être ajouté après coup : si vous validez chaque envoi, créez une nouvelle clé depuis la page Assistants IA (MCP) en cochant « Envoi », puis remplacez la clé de la configuration.",
+  },
+  {
     status: "403 (lecture)",
     cause:
       "Outil de lecture appelé avec une clé créée sans la lecture. Message : « Cette clé API n'a pas l'autorisation de lecture : créez une clé avec la lecture autorisée. »",
     fix: "La lecture ne peut pas être ajoutée après coup : créez une nouvelle clé en cochant « Autoriser la lecture », puis remplacez la clé de la configuration.",
+  },
+  {
+    status: "403 (domaines)",
+    cause:
+      "add_domain ou verify_domain appelé avec une clé créée sans la gestion des domaines.",
+    fix: "Cette permission ne peut pas être ajoutée après coup : créez une nouvelle clé valable pour tous les domaines en cochant « Gestion des domaines ».",
   },
   {
     status: "403 (hors portée)",
@@ -171,39 +198,43 @@ export default function McpPage() {
       </p>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
-        Créer une clé API
+        Créer la clé depuis le tableau de bord
       </h2>
       <ol className="mb-4 flex flex-col gap-3">
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">1.</span>
           <span>
-            Dans le tableau de bord, ouvrez <strong>Clés API</strong> puis{" "}
-            <strong>Nouvelle clé</strong>.
+            Dans le tableau de bord, ouvrez la page{" "}
+            <strong>Assistants IA (MCP)</strong> (
+            <Link
+              href="/dashboard/assistants-ia"
+              className="text-[#8AA4FF] underline underline-offset-2"
+            >
+              /dashboard/assistants-ia
+            </Link>
+            ) puis <strong>Nouvelle clé</strong>.
           </span>
         </li>
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">2.</span>
           <span>
-            Pour que l&rsquo;assistant puisse lire le journal des envois et
-            les domaines, cochez{" "}
-            <strong>
-              Autoriser la lecture
-            </strong>
-            . Sans cette case, la clé permet seulement d&rsquo;envoyer des
-            emails et de lire le solde.
+            Choisissez un nom, la portée et les permissions (voir
+            ci-dessous).
           </span>
         </li>
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">3.</span>
           <span>
-            Copiez la clé : elle n&rsquo;est affichée qu&rsquo;une fois.
+            La page affiche la clé (une seule fois) et la{" "}
+            <strong>configuration prête à copier</strong> pour Claude Desktop,
+            Claude Code, Cursor ou un formulaire graphique, clé incluse. Les
+            sections suivantes décrivent ces mêmes formats.
           </span>
         </li>
       </ol>
-      <p className="mb-10 text-[15px] leading-[1.7] text-[#9BA1A8]">
-        La permission de lecture se choisit à la création et ne peut pas être
-        ajoutée ensuite : si vous avez oublié la case, créez une nouvelle clé.
-        Voir{" "}
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Les permissions se choisissent à la création et ne peuvent pas être
+        ajoutées ensuite : si une case manque, créez une nouvelle clé. Voir{" "}
         <Link
           href="/docs/cles-api"
           className="text-[#8AA4FF] underline underline-offset-2"
@@ -212,6 +243,47 @@ export default function McpPage() {
         </Link>{" "}
         pour le détail.
       </p>
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Permissions recommandées
+      </h3>
+      <ul className="mb-6 flex flex-col gap-3">
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Lecture seule pour commencer.</strong> L&rsquo;assistant lit
+            votre solde, le journal des envois, vos domaines et
+            l&rsquo;historique des crédits. C&rsquo;est la case cochée par
+            défaut sur la page Assistants IA.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Envoi seulement si vous validez chaque envoi.</strong>{" "}
+            Décochée par défaut sur cette page.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Gestion des domaines</strong> si l&rsquo;assistant doit
+            ajouter et vérifier des domaines (clé valable pour tous les
+            domaines uniquement).
+          </span>
+        </li>
+      </ul>
+      <div className="mb-10">
+        <Callout variant="warning" title="Injection d'instructions">
+          Un assistant lit des contenus que vous ne maîtrisez pas : un email,
+          une page web, un fichier. Ce contenu peut contenir des instructions
+          cachées qui tentent de lui faire envoyer un email ou ajouter un
+          domaine. Si vous cochez «&nbsp;Envoi&nbsp;», validez toujours le
+          destinataire et le contenu avant chaque envoi. Seule la permission
+          de la clé est une garantie : sans «&nbsp;Envoi&nbsp;», l&rsquo;API
+          répond <code>403</code> («&nbsp;envoi non autorisé&nbsp;») quoi que
+          l&rsquo;assistant tente.
+        </Callout>
+      </div>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Configuration des clients
@@ -299,8 +371,50 @@ export default function McpPage() {
         <CodeBlock code={CURSOR_JSON} label=".cursor/mcp.json" />
       </ConfigBlock>
 
+      <ConfigBlock
+        title="Formulaire graphique (Claude Code dans VS Code, autres clients)"
+        intro={
+          <>
+            Si votre client propose un formulaire «&nbsp;Add MCP server&nbsp;»,
+            remplissez-le ainsi&nbsp;:
+          </>
+        }
+      >
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-[1.7] text-[#9BA1A8]">
+          <li>
+            <strong className="text-[#EDEEF0]">Name</strong> : <code>zendou</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Transport</strong> : Local command (stdio)
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Command</strong> : <code>npx</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Arguments</strong> (un par ligne) :{" "}
+            <code>-y</code> puis <code>@zendou/mcp</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Environment variables</strong> (une par
+            ligne, sans guillemets) : <code>ZENDOU_API_KEY=zd_live_VOTRE_CLE</code>
+          </li>
+          <li>
+            <strong className="text-[#EDEEF0]">Scope</strong> : Local ou User
+          </li>
+        </ul>
+        <p className="text-[15px] leading-[1.7] text-[#9BA1A8]">
+          Évitez le scope «&nbsp;Project&nbsp;» : il écrit un fichier{" "}
+          <code>.mcp.json</code> dans le projet, avec votre clé en clair, qui
+          risque d&rsquo;être committé. Après l&rsquo;ajout, ouvrez une nouvelle
+          conversation pour que les outils soient chargés. Sous Windows, si{" "}
+          <code>npx</code> ne démarre pas, mettez <code>cmd</code> en commande et{" "}
+          <code>/c</code>, <code>npx</code>, <code>-y</code>,{" "}
+          <code>@zendou/mcp</code> en arguments.
+        </p>
+      </ConfigBlock>
+
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
-        Les six outils
+        Les neuf outils (version 0.2.0)
       </h2>
       <div className="mb-4">
         <DocsTable minWidth={520}>
@@ -380,10 +494,12 @@ export default function McpPage() {
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#35D07F]">✓</span>
           <span>
-            <strong>Aucune suppression ni création.</strong> Le serveur
-            n&rsquo;écrit rien d&rsquo;autre que l&rsquo;envoi d&rsquo;un
-            email : il ne peut ni créer ni supprimer un domaine, une clé ou un
-            identifiant SMTP, ni recharger des crédits.
+            <strong>Aucune suppression.</strong> Aucun outil ne supprime un
+            domaine, une clé ou un identifiant SMTP, et le serveur ne peut
+            pas recharger de crédits. Il n&rsquo;écrit que l&rsquo;envoi
+            d&rsquo;un email et, avec la permission «&nbsp;Gestion des
+            domaines&nbsp;», l&rsquo;ajout d&rsquo;un domaine et sa
+            vérification (10 ajouts par heure au plus).
           </span>
         </li>
       </ul>

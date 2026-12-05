@@ -185,6 +185,71 @@ export default function VerifierUnDomainePage() {
       </div>
 
       <h2 className="mt-14 mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Ajouter et vérifier un domaine par l&rsquo;API ou par un assistant IA
+      </h2>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Une clé API créée avec la permission «&nbsp;Gestion des
+        domaines&nbsp;» peut faire les deux premières étapes sans passer par
+        le tableau de bord. La clé doit être valable pour tous les domaines,
+        et la permission se choisit à la création (elle ne peut pas être
+        ajoutée ensuite).
+      </p>
+      <div className="mb-4 flex flex-col gap-3">
+        <CodeBlock
+          label="Ajouter un domaine"
+          code={`curl -X POST https://api.zendou.app/v1/domains \\
+  -H "Authorization: Bearer zd_live_VOTRE_CLE" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name": "mail.exemple.com"}'`}
+        />
+        <CodeBlock
+          label="Lancer la vérification"
+          code={`curl -X POST https://api.zendou.app/v1/domains/ID_DU_DOMAINE/check \\
+  -H "Authorization: Bearer zd_live_VOTRE_CLE"`}
+        />
+      </div>
+      <ul className="mb-4 flex flex-col gap-3">
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <code>POST /v1/domains</code> renvoie les enregistrements DNS à
+            publier chez votre registrar ; <code>POST /v1/domains/:id/check</code>{" "}
+            renvoie le statut du domaine.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            10 ajouts par heure et par compte au plus (429 au-delà).
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            Une clé ne supprime <strong>jamais</strong> un domaine : la
+            suppression reste réservée au tableau de bord.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            Avec le serveur MCP, les outils <code>add_domain</code> et{" "}
+            <code>verify_domain</code> font la même chose : votre assistant
+            ajoute le domaine, vous donne les enregistrements DNS à publier,
+            puis lance la vérification. Voir{" "}
+            <a href="/docs/mcp" className="text-[#8AA4FF] underline underline-offset-2">
+              Serveur MCP
+            </a>
+            .
+          </span>
+        </li>
+      </ul>
+      <p className="mb-10 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Les enregistrements DNS, eux, restent à publier chez votre registrar :
+        ni l&rsquo;API ni l&rsquo;assistant ne les créent à votre place.
+      </p>
+
+      <h2 className="mt-14 mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Statuts d&rsquo;un domaine
       </h2>
       <div className="mb-10">
