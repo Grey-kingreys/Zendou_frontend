@@ -5,6 +5,7 @@ import Link from "next/link";
 import Badge from "@/components/dashboard/Badge";
 import ConfirmDialog from "@/components/dashboard/ConfirmDialog";
 import CopyField from "@/components/dashboard/CopyField";
+import PermissionCheckbox from "@/components/dashboard/PermissionCheckbox";
 import ScopeBadge from "@/components/dashboard/ScopeBadge";
 import ScopePicker, {
   DEFAULT_SCOPE,
@@ -27,6 +28,35 @@ type RevealedSecret =
   | { kind: "created"; data: CreateApiKeyResponse }
   | { kind: "rotated"; data: RotateApiKeyResponse };
 
+/**
+ * Badges de permission d'une clé. `canSend` absent (ancien backend) vaut
+ * `true`. Une clé MCP porte un badge « MCP » qui renvoie vers sa page dédiée.
+ */
+function KeyBadges({ apiKey }: { apiKey: ApiKeySummary }) {
+  return (
+    <>
+      {apiKey.purpose === "MCP" && (
+        <Link
+          href="/dashboard/assistants-ia"
+          title="Gérer les clés des assistants IA"
+          className="transition-opacity hover:opacity-80"
+        >
+          <Badge color="gray" label="MCP" />
+        </Link>
+      )}
+      {apiKey.canSend !== false ? (
+        <Badge color="orange" label="Envoi" />
+      ) : (
+        <Badge color="gray" label="Sans envoi" />
+      )}
+      {apiKey.canRead === true && <Badge color="blue" label="Lecture" />}
+      {apiKey.canManageDomains === true && (
+        <Badge color="blue" label="Gestion des domaines" />
+      )}
+    </>
+  );
+}
+
 export default function DashboardClesApiPage() {
   const user = useDashboardUser();
   const [keys, setKeys] = useState<ApiKeySummary[] | null>(null);
@@ -36,6 +66,7 @@ export default function DashboardClesApiPage() {
   const [name, setName] = useState("");
   const [scope, setScope] = useState<ScopeValue>(DEFAULT_SCOPE);
   const [canRead, setCanRead] = useState(false);
+  const [canSend, setCanSend] = useState(true);
   const [canManageDomains, setCanManageDomains] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -106,6 +137,7 @@ export default function DashboardClesApiPage() {
   // La gestion des domaines n'existe que pour une portée « tous les domaines ».
   const scopeIsSelection = scope.mode === "selected";
   const manageDomainsChecked = canManageDomains && !scopeIsSelection;
+  const noPermission = !canSend && !canRead && !manageDomainsChecked;
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -117,6 +149,7 @@ export default function DashboardClesApiPage() {
       const body: CreateApiKeyBody = {
         name: name.trim(),
         ...scopeToBody(scope),
+        canSend,
         ...(canRead ? { canRead: true } : {}),
         ...(manageDomainsChecked ? { canManageDomains: true } : {}),
       };
@@ -126,6 +159,7 @@ export default function DashboardClesApiPage() {
       setName("");
       setScope(DEFAULT_SCOPE);
       setCanRead(false);
+      setCanSend(true);
       setCanManageDomains(false);
       loadKeys();
     } catch (err) {
@@ -246,6 +280,8 @@ export default function DashboardClesApiPage() {
               setFormOpen((open) => !open);
               setScope(DEFAULT_SCOPE);
               setCanRead(false);
+              setCanSend(true);
+              setCanManageDomains(false);
               setCreateError(null);
               setCreateForbidden(false);
             }}
@@ -310,6 +346,12 @@ export default function DashboardClesApiPage() {
           <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2 text-[13px] text-[#9BA1A8]">
             <span>Portée :</span>
             <ScopeBadge {...revealedScope} />
+            {"canSend" in revealedScope && revealedScope.canSend !== false && (
+              <Badge color="orange" label="Envoi" />
+            )}
+            {"canSend" in revealedScope && revealedScope.canSend === false && (
+              <Badge color="gray" label="Sans envoi" />
+            )}
             {"canRead" in revealedScope && revealedScope.canRead === true && (
               <Badge color="blue" label="Lecture" />
             )}
@@ -382,7 +424,9 @@ export default function DashboardClesApiPage() {
             />
             <button
               type="submit"
-              disabled={creating || !name.trim() || !isScopeValid(scope)}
+              disabled={
+                creating || !name.trim() || !isScopeValid(scope) || noPermission
+              }
               className="shrink-0 rounded-lg bg-[#5B7CFA] px-5 py-2.5 text-[13.5px] font-semibold text-[#F7F9FF] transition-opacity disabled:opacity-60"
             >
               {creating ? "Création…" : "Créer la clé"}
@@ -393,88 +437,41 @@ export default function DashboardClesApiPage() {
               if (next.mode === "selected") setCanManageDomains(false);
             }}
             noun="cette clé" />
-          <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/[0.09] bg-[#0E1013] px-3.5 py-2.5 text-[13.5px] text-[#EDEEF0]">
-            <input
+          <div className="mt-4 flex flex-col gap-3">
+            <PermissionCheckbox
+              id="key-can-send"
+              name="canSend"
+              label="Envoi"
+              checked={canSend}
+              onChange={setCanSend}
+              use="Envoyer des emails par l'API (POST /v1/emails). Cochée par défaut : décochez-la pour une clé qui ne fait que lire."
+              risk="Si la clé fuit, quelqu'un peut envoyer des emails à vos frais, depuis les domaines de sa portée."
+            />
+            <PermissionCheckbox
               id="key-can-read"
               name="canRead"
-              type="checkbox"
+              label="Autoriser la lecture"
               checked={canRead}
-              onChange={(event) => setCanRead(event.target.checked)}
-              aria-labelledby="key-can-read-label"
-              aria-describedby="key-can-read-use key-can-read-risk key-can-read-final"
-              className="mt-1 accent-[#5B7CFA]"
+              onChange={setCanRead}
+              use="Journal des envois et domaines. Utile pour le serveur MCP et les tableaux de bord qui consultent vos envois et vos domaines."
+              risk="Si une clé avec lecture fuit, les destinataires et les sujets des envois de sa portée sont exposés."
             />
-            <div className="min-w-0">
-              <span id="key-can-read-label">Autoriser la lecture</span>
-              <span
-                id="key-can-read-use"
-                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
-              >
-                Journal des envois et domaines. Utile pour le serveur MCP et
-                les tableaux de bord qui consultent vos envois et vos domaines.
-              </span>
-              <span
-                id="key-can-read-risk"
-                className="mt-1 block text-[12.5px] leading-relaxed text-[#F5C177]"
-              >
-                Si une clé avec lecture fuit, les destinataires et les sujets
-                des envois de sa portée sont exposés.
-              </span>
-              <span
-                id="key-can-read-final"
-                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
-              >
-                Ce réglage est définitif : il ne pourra plus être modifié
-                après la création.
-              </span>
-            </div>
-          </label>
-          <label
-            className={`mt-3 flex items-start gap-2.5 rounded-lg border border-white/[0.09] bg-[#0E1013] px-3.5 py-2.5 text-[13.5px] ${
-              scopeIsSelection
-                ? "cursor-not-allowed text-[#70767D]"
-                : "cursor-pointer text-[#EDEEF0]"
-            }`}
-          >
-            <input
+            <PermissionCheckbox
               id="key-can-manage-domains"
               name="canManageDomains"
-              type="checkbox"
+              label="Gestion des domaines"
               checked={manageDomainsChecked}
               disabled={scopeIsSelection}
-              onChange={(event) => setCanManageDomains(event.target.checked)}
-              aria-labelledby="key-can-manage-domains-label"
-              aria-describedby="key-can-manage-domains-use key-can-manage-domains-final"
-              className="mt-1 accent-[#5B7CFA]"
+              onChange={setCanManageDomains}
+              use="Ajouter un domaine et lancer sa vérification (par exemple depuis le serveur MCP). Jamais la suppression. 10 ajouts par heure au plus."
+              disabledNote="Indisponible avec une sélection de domaines : cette permission est réservée aux clés valables pour tous les domaines."
             />
-            <div className="min-w-0">
-              <span id="key-can-manage-domains-label">
-                Gestion des domaines
-              </span>
-              <span
-                id="key-can-manage-domains-use"
-                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
-              >
-                Ajouter un domaine et lancer sa vérification (par exemple
-                depuis le serveur MCP). Jamais la suppression. 10 ajouts par
-                heure au plus.
-              </span>
-              {scopeIsSelection && (
-                <span className="mt-1 block text-[12.5px] leading-relaxed text-[#F5C177]">
-                  Indisponible avec une sélection de domaines : cette
-                  permission est réservée aux clés valables pour tous les
-                  domaines.
-                </span>
-              )}
-              <span
-                id="key-can-manage-domains-final"
-                className="mt-1 block text-[12.5px] leading-relaxed text-[#70767D]"
-              >
-                Ce réglage est définitif : il ne pourra plus être modifié
-                après la création.
-              </span>
-            </div>
-          </label>
+          </div>
+          {noPermission && (
+            <p className="mt-3 text-[13px] text-[#F5C177]">
+              Cochez au moins une permission : une clé doit en avoir une.
+            </p>
+          )}
           {createForbidden && (
             <p className="mt-3 rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13.5px] text-[#F5C177]">
               Confirmez votre adresse email avant de créer une clé API.{" "}
@@ -564,16 +561,9 @@ export default function DashboardClesApiPage() {
                             domains={key.domains}
                           />
                         </div>
-                        {key.canRead === true && (
-                          <div className="mt-1.5 font-normal">
-                            <Badge color="blue" label="Lecture" />
-                          </div>
-                        )}
-                        {key.canManageDomains === true && (
-                          <div className="mt-1.5 font-normal">
-                            <Badge color="blue" label="Gestion des domaines" />
-                          </div>
-                        )}
+                        <div className="mt-1.5 flex flex-wrap gap-1.5 font-normal">
+                          <KeyBadges apiKey={key} />
+                        </div>
                       </td>
                       <td className="px-3 py-3.5 font-mono whitespace-nowrap text-[#9BA1A8]">
                         {key.prefix}…
@@ -673,12 +663,7 @@ export default function DashboardClesApiPage() {
                         domainScope={key.domainScope}
                         domains={key.domains}
                       />
-                      {key.canRead === true && (
-                        <Badge color="blue" label="Lecture" />
-                      )}
-                      {key.canManageDomains === true && (
-                        <Badge color="blue" label="Gestion des domaines" />
-                      )}
+                      <KeyBadges apiKey={key} />
                     </dd>
                   </div>
                   <div className="col-span-2">

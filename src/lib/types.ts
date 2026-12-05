@@ -112,6 +112,9 @@ export interface DomainRemoveResult {
 
 // --- Clés API ---------------------------------------------------------
 
+/** Usage d'une clé : API classique ou assistant IA (MCP). Immuable. */
+export type ApiKeyPurpose = "API" | "MCP";
+
 export interface ApiKeySummary extends CredentialScopeFields {
   id: string;
   name: string;
@@ -123,6 +126,10 @@ export interface ApiKeySummary extends CredentialScopeFields {
   canRead?: boolean;
   /** Ajout et vérification de domaines autorisés (immuable). Absent sur un ancien backend. */
   canManageDomains?: boolean;
+  /** Envoi d'emails autorisé (immuable). Absent sur un ancien backend : l'envoi reste permis. */
+  canSend?: boolean;
+  /** Usage de la clé (immuable). Absent sur un ancien backend : `API`. */
+  purpose?: ApiKeyPurpose;
 }
 
 /** Réponse à la création : `key` (clé complète) n'apparaît qu'ici. */
@@ -136,6 +143,10 @@ export interface CreateApiKeyResponse extends CredentialScopeFields {
   canRead?: boolean;
   /** Gestion des domaines autorisée (immuable). Absent sur un ancien backend. */
   canManageDomains?: boolean;
+  /** Envoi autorisé (immuable). Absent sur un ancien backend. */
+  canSend?: boolean;
+  /** Usage de la clé (immuable). Absent sur un ancien backend. */
+  purpose?: ApiKeyPurpose;
 }
 
 /** Corps de POST /v1/api-keys : `canRead` absent vaut `false`. */
@@ -143,6 +154,10 @@ export interface CreateApiKeyBody extends CreateCredentialBody {
   canRead?: boolean;
   /** Réservé aux clés valables pour tous les domaines (sinon 400). */
   canManageDomains?: boolean;
+  /** Envoi autorisé : absent vaut `true`. Au moins une permission est requise (sinon 400). */
+  canSend?: boolean;
+  /** Usage de la clé : absent vaut `API`. */
+  purpose?: ApiKeyPurpose;
 }
 
 /**

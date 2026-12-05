@@ -195,6 +195,17 @@ export default function DocsHomePage() {
           </Link>
         ))}
       </div>
+
+      <p className="mt-10 text-[12.5px] leading-relaxed text-[#70767D]">
+        Pour les assistants IA :{" "}
+        <a
+          href="/llms.txt"
+          className="text-[#8AA4FF] underline underline-offset-2"
+        >
+          llms.txt
+        </a>
+        .
+      </p>
     </div>
   );
 }

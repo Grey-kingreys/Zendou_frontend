@@ -69,7 +69,7 @@ const TOOLS: { name: string; role: string; key: string }[] = [
   {
     name: "send_email",
     role: "Envoie un email (from, to, subject, html ou text, replyTo, headers).",
-    key: "Toute clé active",
+    key: "Clé avec envoi",
   },
   {
     name: "get_balance",
@@ -118,6 +118,12 @@ const ERRORS: { status: string; cause: string; fix: string }[] = [
     status: "401",
     cause: "Clé absente, inconnue ou révoquée.",
     fix: "Vérifiez ZENDOU_API_KEY dans la configuration du client MCP, puis redémarrez le client. Si la clé a été révoquée, créez-en une nouvelle.",
+  },
+  {
+    status: "403 (envoi)",
+    cause:
+      "send_email appelé avec une clé créée sans la permission d'envoi (code SEND_NOT_ALLOWED). Message : « Cette clé API n'a pas l'autorisation d'envoyer : créez une clé avec l'envoi autorisé. » Aucun email n'est créé et aucun crédit n'est débité.",
+    fix: "L'envoi ne peut pas être ajouté après coup : si vous validez chaque envoi, créez une nouvelle clé depuis la page Assistants IA (MCP) en cochant « Envoi », puis remplacez la clé de la configuration.",
   },
   {
     status: "403 (lecture)",
@@ -192,48 +198,43 @@ export default function McpPage() {
       </p>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
-        Créer une clé API
+        Créer la clé depuis le tableau de bord
       </h2>
       <ol className="mb-4 flex flex-col gap-3">
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">1.</span>
           <span>
-            Dans le tableau de bord, ouvrez <strong>Clés API</strong> puis{" "}
-            <strong>Nouvelle clé</strong>.
+            Dans le tableau de bord, ouvrez la page{" "}
+            <strong>Assistants IA (MCP)</strong> (
+            <Link
+              href="/dashboard/assistants-ia"
+              className="text-[#8AA4FF] underline underline-offset-2"
+            >
+              /dashboard/assistants-ia
+            </Link>
+            ) puis <strong>Nouvelle clé</strong>.
           </span>
         </li>
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">2.</span>
           <span>
-            Pour que l&rsquo;assistant puisse lire le journal des envois et
-            les domaines, cochez{" "}
-            <strong>
-              Autoriser la lecture
-            </strong>
-            . Sans cette case, la clé permet seulement d&rsquo;envoyer des
-            emails et de lire le solde.
+            Choisissez un nom, la portée et les permissions (voir
+            ci-dessous).
           </span>
         </li>
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">3.</span>
           <span>
-            Pour que l&rsquo;assistant puisse ajouter un domaine et lancer sa
-            vérification, cochez{" "}
-            <strong>Gestion des domaines</strong> (clé valable pour tous les
-            domaines uniquement).
-          </span>
-        </li>
-        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
-          <span className="text-[#8AA4FF]">4.</span>
-          <span>
-            Copiez la clé : elle n&rsquo;est affichée qu&rsquo;une fois.
+            La page affiche la clé (une seule fois) et la{" "}
+            <strong>configuration prête à copier</strong> pour Claude Desktop,
+            Claude Code, Cursor ou un formulaire graphique, clé incluse. Les
+            sections suivantes décrivent ces mêmes formats.
           </span>
         </li>
       </ol>
-      <p className="mb-10 text-[15px] leading-[1.7] text-[#9BA1A8]">
-        La permission de lecture se choisit à la création et ne peut pas être
-        ajoutée ensuite : si vous avez oublié la case, créez une nouvelle clé.
-        Voir{" "}
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Les permissions se choisissent à la création et ne peuvent pas être
+        ajoutées ensuite : si une case manque, créez une nouvelle clé. Voir{" "}
         <Link
           href="/docs/cles-api"
           className="text-[#8AA4FF] underline underline-offset-2"
@@ -242,6 +243,47 @@ export default function McpPage() {
         </Link>{" "}
         pour le détail.
       </p>
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Permissions recommandées
+      </h3>
+      <ul className="mb-6 flex flex-col gap-3">
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Lecture seule pour commencer.</strong> L&rsquo;assistant lit
+            votre solde, le journal des envois, vos domaines et
+            l&rsquo;historique des crédits. C&rsquo;est la case cochée par
+            défaut sur la page Assistants IA.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Envoi seulement si vous validez chaque envoi.</strong>{" "}
+            Décochée par défaut sur cette page.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Gestion des domaines</strong> si l&rsquo;assistant doit
+            ajouter et vérifier des domaines (clé valable pour tous les
+            domaines uniquement).
+          </span>
+        </li>
+      </ul>
+      <div className="mb-10">
+        <Callout variant="warning" title="Injection d'instructions">
+          Un assistant lit des contenus que vous ne maîtrisez pas : un email,
+          une page web, un fichier. Ce contenu peut contenir des instructions
+          cachées qui tentent de lui faire envoyer un email ou ajouter un
+          domaine. Si vous cochez «&nbsp;Envoi&nbsp;», validez toujours le
+          destinataire et le contenu avant chaque envoi. Seule la permission
+          de la clé est une garantie : sans «&nbsp;Envoi&nbsp;», l&rsquo;API
+          répond <code>403</code> («&nbsp;envoi non autorisé&nbsp;») quoi que
+          l&rsquo;assistant tente.
+        </Callout>
+      </div>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Configuration des clients
