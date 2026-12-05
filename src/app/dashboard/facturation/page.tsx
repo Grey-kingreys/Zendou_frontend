@@ -18,6 +18,7 @@ import {
   creditReasonLabelFr,
   topUpMethodMeta,
   topUpStatusMeta,
+  packIdLabelFr,
 } from "@/lib/status";
 import type {
   BalanceSummary,
@@ -34,6 +35,16 @@ const LEDGER_LIMIT = 25;
 const TRANSACTION_REF_MIN_LENGTH = 4;
 const TRANSACTION_REF_MAX_LENGTH = 64;
 
+/** Un pack proposé à l'achat : achetable et non retiré de la vente. */
+function isSellablePack(pack: CreditPack): boolean {
+  return pack.purchasable && !pack.legacy;
+}
+
+/** Prix par email : 5 ; 3,75 ; environ 3,33 (deux décimales au plus). */
+function formatUnitPrice(value: number): string {
+  return (Math.round(value * 100) / 100).toString().replace(".", ",");
+}
+
 /**
  * Retrouve le libellé d'un pack à partir du catalogue chargé (GET
  * /v1/billing/packs, déjà disponible sur cet écran, contrairement à
@@ -43,8 +54,7 @@ const TRANSACTION_REF_MAX_LENGTH = 64;
 function packLabel(packs: CreditPack[] | null, packId: string): string {
   const found = packs?.find((pack) => pack.id === packId);
   if (found) return found.label;
-  if (!packId) return packId;
-  return packId.charAt(0).toUpperCase() + packId.slice(1);
+  return packIdLabelFr(packId);
 }
 
 /**
@@ -207,7 +217,7 @@ export default function DashboardFacturationPage() {
         setTopUpRequests(data.topUpRequests);
         setOverviewError(null);
 
-        const firstPurchasable = data.packs.find((pack) => pack.purchasable);
+        const firstPurchasable = data.packs.find(isSellablePack);
         if (firstPurchasable) setSelectedPackId(firstPurchasable.id);
         if (data.paymentMethods.length > 0) {
           setSelectedMethod(data.paymentMethods[0].method);
@@ -304,7 +314,9 @@ export default function DashboardFacturationPage() {
     }
   }
 
-  const purchasablePacks = packs?.filter((pack) => pack.purchasable) ?? [];
+  // Les packs historiques (legacy) ne sont jamais affichés au catalogue.
+  const catalogPacks = packs?.filter((pack) => !pack.legacy) ?? [];
+  const purchasablePacks = packs?.filter(isSellablePack) ?? [];
   const selectedPaymentMethod =
     paymentMethods?.find((pm) => pm.method === selectedMethod) ?? null;
 
@@ -361,17 +373,15 @@ export default function DashboardFacturationPage() {
       </section>
 
       {/* --- Packs ----------------------------------------------------------- */}
-      {packs && packs.length > 0 && (
+      {catalogPacks.length > 0 && (
         <section className="mb-8">
           <h2 className="mb-4 font-heading text-lg font-semibold text-[#EDEEF0]">
             Packs de crédits
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {packs.map((pack) => {
-              const unitPricePer1000 =
-                pack.credits > 0
-                  ? Math.round((pack.amountGnf / pack.credits) * 1000)
-                  : 0;
+          <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {catalogPacks.map((pack) => {
+              const unitPrice =
+                pack.credits > 0 ? pack.amountGnf / pack.credits : 0;
               return (
                 <div
                   key={pack.id}
@@ -395,9 +405,9 @@ export default function DashboardFacturationPage() {
                   <p className="mb-3 text-[13px] text-[#9BA1A8]">
                     {formatNumberFr(pack.credits)} crédits
                   </p>
-                  {pack.purchasable && unitPricePer1000 > 0 && (
+                  {pack.purchasable && unitPrice > 0 && (
                     <p className="text-[12px] text-[#70767D]">
-                      soit {formatGnf(unitPricePer1000)} pour 1 000 crédits
+                      soit {formatUnitPrice(unitPrice)} GNF par email
                     </p>
                   )}
                 </div>

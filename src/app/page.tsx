@@ -29,7 +29,7 @@ const jsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       description:
-        "Infrastructure d'email transactionnel pour les équipes ouest-africaines : API, relais SMTP, paiement Orange Money et MTN MoMo.",
+        "Infrastructure d'email transactionnel pour les équipes ouest-africaines : API, relais SMTP, paiement Mobile Money ou carte.",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Conakry",

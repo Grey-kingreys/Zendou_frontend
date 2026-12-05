@@ -9,6 +9,7 @@ import {
   formatGnf,
   formatNumberFr,
 } from "@/lib/format";
+import { packIdLabelFr } from "@/lib/status";
 import type { HubMethod, PaginatedOrders } from "@/lib/types";
 
 const ORDERS_LIMIT = 10;
@@ -78,7 +79,8 @@ export default function HubOrderHistory({ methods }: { methods: HubMethod[] }) {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12.5px] text-[#9BA1A8]">
                     <span>
-                      {formatGnf(order.amountGnf)} · {methodLabel(order.method)}
+                      {packIdLabelFr(order.packId)} · {formatGnf(order.amountGnf)} ·{" "}
+                      {methodLabel(order.method)}
                     </span>
                     <span>{formatDateTimeShortFr(order.createdAt)}</span>
                   </div>

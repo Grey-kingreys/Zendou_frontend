@@ -119,7 +119,7 @@ const MORE_LINKS = [
   {
     href: "/docs/facturation",
     title: "Facturation",
-    body: "Crédits, packs, recharge par Orange Money ou MTN MoMo, et limite journalière.",
+    body: "Crédits, packs, recharge Mobile Money ou carte, et limite journalière.",
   },
 ];
 
@@ -195,6 +195,17 @@ export default function DocsHomePage() {
           </Link>
         ))}
       </div>
+
+      <p className="mt-10 text-[12.5px] leading-relaxed text-[#70767D]">
+        Pour les assistants IA :{" "}
+        <a
+          href="/llms.txt"
+          className="text-[#8AA4FF] underline underline-offset-2"
+        >
+          llms.txt
+        </a>
+        .
+      </p>
     </div>
   );
 }

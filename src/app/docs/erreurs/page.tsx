@@ -97,6 +97,12 @@ const SEND_ERROR_CODES: { code: string; status: string; meaning: string }[] = [
       "Variante : « Cette clé API n'est autorisée pour aucun domaine : créez-en une nouvelle avec la portée voulue. » (clé dont tous les domaines ont disparu).",
   },
   {
+    code: "SEND_NOT_ALLOWED",
+    status: "403",
+    meaning:
+      "La clé API a été créée sans la permission d'envoi. Refusé avant tout email créé et tout débit de crédit. Message : « Cette clé API n'a pas l'autorisation d'envoyer : créez une clé avec l'envoi autorisé. »",
+  },
+  {
     code: "REPLY_TO_NOT_VERIFIED",
     status: "403",
     meaning:
@@ -136,6 +142,8 @@ const CODES = [
       "Nom de clé API vide ou trop long sur POST /v1/api-keys.",
       "Domaine sélectionné inexistant, non vérifié ou en double sur POST /v1/api-keys ou POST /v1/smtp-credentials (portée par domaine). Plus de 50 domaines : « Une portée ne peut pas contenir plus de 50 domaines ».",
       "Pack de recharge inconnu, méthode de paiement invalide, ou numéro de téléphone mal formé sur POST /v1/billing/topup-requests.",
+      "Aucune permission cochée sur POST /v1/api-keys : « Une clé doit avoir au moins une permission : envoi, lecture ou gestion des domaines. »",
+      "Gestion des domaines demandée avec une portée sélective sur POST /v1/api-keys : « La gestion des domaines est réservée aux clés valables pour tous les domaines. »",
       "Paramètre de pagination (page, limit) non numérique ou hors bornes.",
       "Champ non déclaré dans le corps JSON, par exemple une faute de frappe dans un nom de paramètre : désormais refusé par un 400 (« Le champ « X » n'est pas accepté. »), là où il était auparavant ignoré silencieusement.",
     ],
@@ -166,6 +174,8 @@ const CODES = [
       "Clé API limitée à certains domaines, utilisée avec une adresse from d'un autre domaine sur POST /v1/emails (code CREDENTIAL_DOMAIN_OUT_OF_SCOPE).",
       "Envoi depuis l'adresse de test (mode bac à sable) vers un destinataire autre que l'adresse email de votre compte sur POST /v1/emails.",
       "Clé API créée sans la permission de lecture, utilisée sur GET /v1/emails, GET /v1/emails/:publicId, GET /v1/domains ou GET /v1/domains/:id : « Cette clé API n'a pas l'autorisation de lecture : créez une clé avec la lecture autorisée. »",
+      "Clé API créée sans la permission d'envoi, utilisée sur POST /v1/emails (code SEND_NOT_ALLOWED) : « Cette clé API n'a pas l'autorisation d'envoyer : créez une clé avec l'envoi autorisé. »",
+      "Clé API créée sans la gestion des domaines, utilisée sur POST /v1/domains ou POST /v1/domains/:id/check : « Cette clé API n'a pas l'autorisation de gérer les domaines : créez une clé avec la gestion des domaines autorisée. »",
       "Compte suspendu (réputation d'envoi dégradée) - sur toute route authentifiée, API key ou session.",
     ],
   },
@@ -193,6 +203,7 @@ const CODES = [
     causes: [
       "Quota journalier : POST /v1/emails alors que le nombre d'emails envoyés depuis minuit UTC a atteint la limite journalière du compte (200 par défaut, relevée automatiquement avec l'ancienneté et le volume - voir Facturation). Message : « Limite journalière atteinte : réessayez demain ou demandez une augmentation de quota. »",
       "Rafale : plus de 60 requêtes par minute sur POST /v1/emails, indépendamment du quota journalier et du solde de crédits. Message : « Trop de requêtes. Réessayez dans quelques instants. »",
+      "Ajout de domaine : plus de 10 ajouts par heure et par compte sur POST /v1/domains (session et clés confondues).",
       "Trop d'échecs d'authentification depuis une même adresse IP sur POST /v1/emails (clé API inconnue ou révoquée présentée à répétition). Utile à savoir en intégration : tester avec une mauvaise clé peut donc, après plusieurs essais, renvoyer un 429 plutôt qu'un 401. Une clé valide n'est jamais concernée, même si l'IP est bloquée.",
     ],
   },

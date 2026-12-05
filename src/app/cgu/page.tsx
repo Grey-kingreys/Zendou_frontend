@@ -79,10 +79,10 @@ export default function CguPage() {
           Zendou fonctionne par crédits prépayés : 1 crédit = 1 email accepté par l&rsquo;API ou le relais SMTP. Il n&rsquo;y a pas d&rsquo;abonnement. Les crédits n&rsquo;expirent pas et les recharges se cumulent. Un email bloqué par la liste de suppression n&rsquo;est pas facturé.
         </P>
         <P>
-          Les packs aujourd&rsquo;hui proposés sont : Starter, 15 000 crédits pour 50 000 GNF, et Growth, 30 000 crédits pour 90 000 GNF. Un crédit de bienvenue de 1 000 emails est accordé après la confirmation de votre adresse email. Les prix sont en francs guinéens et peuvent évoluer pour les achats futurs ; le catalogue à jour est disponible dans le tableau de bord et via l&rsquo;API.
+          Les packs aujourd&rsquo;hui proposés sont : 1 000 crédits pour 5 000 GNF, 2 500 pour 10 000 GNF, 4 000 pour 15 000 GNF, 9 000 pour 30 000 GNF et 16 500 pour 50 000 GNF. Un crédit de bienvenue de 1 000 emails est accordé après la confirmation de votre adresse email. Les prix sont en francs guinéens et peuvent évoluer pour les achats futurs ; le catalogue à jour est disponible dans le tableau de bord et via l&rsquo;API.
         </P>
         <P>
-          La recharge se fait par Orange Money ou MTN MoMo : vous effectuez le transfert, puis vous déclarez votre paiement dans le tableau de bord. Un administrateur valide la demande manuellement, et les crédits sont ajoutés au solde à cette validation. Zendou ne s&rsquo;engage pas sur un délai de validation. Quand le solde atteint zéro, les envois sont refusés jusqu&rsquo;à la prochaine recharge.
+          La recharge se fait par Mobile Money ou par carte, depuis le tableau de bord ; les crédits sont ajoutés au solde après confirmation du paiement. Quand un paiement doit être rapproché manuellement, Zendou ne s&rsquo;engage pas sur un délai de validation. Un envoi qui échoue de notre côté est remboursé automatiquement d&rsquo;un crédit ; les envois rejetés, en rebond ou en plainte restent facturés. Quand le solde atteint zéro, les envois sont refusés jusqu&rsquo;à la prochaine recharge.
         </P>
         <H2>Remboursement</H2>
         <P>

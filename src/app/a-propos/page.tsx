@@ -64,9 +64,8 @@ export default function AProposPage() {
 
         <H2>Ce qui le distingue</H2>
         <P>
-          Les prix sont en francs guinéens (GNF) et se règlent par mobile
-          money (Orange Money, MTN MoMo), sans carte bancaire
-          internationale. Le support et la documentation sont en français,
+          Les prix sont en francs guinéens (GNF) et se règlent par Mobile
+          Money ou par carte. Le support et la documentation sont en français,
           et la configuration de votre domaine d&rsquo;envoi est guidée pas
           à pas.
         </P>

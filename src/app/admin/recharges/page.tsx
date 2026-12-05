@@ -10,7 +10,7 @@ import {
   formatGnf,
   formatNumberFr,
 } from "@/lib/format";
-import { topUpMethodMeta } from "@/lib/status";
+import { packIdLabelFr, topUpMethodMeta } from "@/lib/status";
 import type {
   AdminTopUpRequestItem,
   AdminTopUpRequestReviewResult,
@@ -35,8 +35,7 @@ const EMPTY_MESSAGES: Record<TopUpStatus, string> = {
  * dupliqué ici - on se contente d'une capitalisation de confort.
  */
 function formatPackLabel(packId: string): string {
-  if (!packId) return packId;
-  return packId.charAt(0).toUpperCase() + packId.slice(1);
+  return packIdLabelFr(packId);
 }
 
 type ConfirmAction = {
