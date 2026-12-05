@@ -139,6 +139,7 @@ const CREDIT_REASON_LABELS: Record<string, string> = {
  */
 export function packIdLabelFr(packId: string): string {
   if (!packId) return packId;
+  if (packId === "decouverte") return "Découverte";
   const amount = /^pack-(\d+)$/.exec(packId);
   if (amount) {
     const formatted = Number(amount[1])

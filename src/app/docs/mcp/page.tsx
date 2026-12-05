@@ -217,16 +217,16 @@ export default function McpPage() {
         <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
           <span className="text-[#8AA4FF]">3.</span>
           <span>
-            Copiez la clé : elle n&rsquo;est affichée qu&rsquo;une fois.
-          </span>
-        </li>
-        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
-          <span className="text-[#8AA4FF]">+</span>
-          <span>
             Pour que l&rsquo;assistant puisse ajouter un domaine et lancer sa
             vérification, cochez{" "}
             <strong>Gestion des domaines</strong> (clé valable pour tous les
             domaines uniquement).
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#8AA4FF]">4.</span>
+          <span>
+            Copiez la clé : elle n&rsquo;est affichée qu&rsquo;une fois.
           </span>
         </li>
       </ol>

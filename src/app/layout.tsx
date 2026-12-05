@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Zendou - L'email transactionnel à la bonne taille",
   description:
-    "Zendou est l'infrastructure d'email transactionnel pensée pour les équipes ouest-africaines : une API simple, une délivrabilité tenue, et un paiement en Orange Money ou MTN MoMo avec facturation en GNF.",
+    "Zendou est l'infrastructure d'email transactionnel pensée pour les équipes ouest-africaines : une API simple, une délivrabilité tenue, et un paiement par Mobile Money ou carte avec facturation en GNF.",
   // Pas de `title`/`description` explicites ici : Next.js les reprend
   // automatiquement du `title`/`description` résolu de chaque page si le
   // segment ne définit pas son propre openGraph (vérifié dans

@@ -119,7 +119,7 @@ const MORE_LINKS = [
   {
     href: "/docs/facturation",
     title: "Facturation",
-    body: "Crédits, packs, recharge par Orange Money ou MTN MoMo, et limite journalière.",
+    body: "Crédits, packs, recharge Mobile Money ou carte, et limite journalière.",
   },
 ];
 

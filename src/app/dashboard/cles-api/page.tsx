@@ -388,7 +388,11 @@ export default function DashboardClesApiPage() {
               {creating ? "Création…" : "Créer la clé"}
             </button>
           </div>
-          <ScopePicker value={scope} onChange={setScope} noun="cette clé" />
+          <ScopePicker value={scope} onChange={(next) => {
+              setScope(next);
+              if (next.mode === "selected") setCanManageDomains(false);
+            }}
+            noun="cette clé" />
           <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/[0.09] bg-[#0E1013] px-3.5 py-2.5 text-[13.5px] text-[#EDEEF0]">
             <input
               id="key-can-read"
