@@ -118,8 +118,13 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
             <p className={NOTE}>
               Fichier <code>.cursor/mcp.json</code> (dans le projet) ou{" "}
               <code className="[overflow-wrap:anywhere]">~/.cursor/mcp.json</code>{" "}
-              (global). Préférez le fichier global : il évite de laisser la clé
-              dans un projet.
+              (global).
+            </p>
+            <p className="rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-[#F5C177]">
+              Ce fichier contient votre clé : préférez{" "}
+              <code className="[overflow-wrap:anywhere]">~/.cursor/mcp.json</code>{" "}
+              (global) et ne committez jamais{" "}
+              <code className="[overflow-wrap:anywhere]">.cursor/mcp.json</code>.
             </p>
             <CopyBlock code={cursorConfig(apiKey)} label="mcp.json" />
           </>
@@ -148,6 +153,11 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
               <code>.mcp.json</code> dans le projet, avec votre clé en clair,
               qui risque d&rsquo;être committé. Après l&rsquo;ajout, ouvrez une
               nouvelle conversation pour que les outils soient chargés.
+            </p>
+            <p className={NOTE}>
+              Sous Windows, si <code>npx</code> ne démarre pas, mettez{" "}
+              <code>cmd</code> en commande et <code>/c</code>, <code>npx</code>,{" "}
+              <code>-y</code>, <code>@zendou/mcp</code> en arguments.
             </p>
           </>
         )}

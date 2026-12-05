@@ -50,9 +50,10 @@ ${docLines.join("\n")}
 
 ## Règles clés
 
-- 1 crédit = 1 email accepté par l'API.
+- 1 crédit par email accepté, par l'API comme par le relais SMTP (le relais compte 1 crédit par destinataire accepté, Cc et Bcc compris).
+- Un envoi en échec définitif de notre côté (statut FAILED) est recrédité automatiquement. Les envois REJECTED, BOUNCED (rebond) et COMPLAINED (plainte) restent facturés.
 - Les crédits sont prépayés et n'expirent pas.
-- L'expéditeur (from) doit appartenir à un domaine vérifié du compte (enregistrements DNS DKIM publiés), sauf l'adresse de test du bac à sable, qui n'écrit qu'à l'adresse du compte.
+- L'expéditeur (from) doit appartenir à un domaine vérifié du compte (enregistrements DNS DKIM publiés), sauf l'adresse de test du bac à sable, qui n'écrit qu'à l'adresse du compte. Cette adresse de test est affichée sur la page Clés API du tableau de bord.
 - Authentification : en-tête Authorization: Bearer zd_live_... (clé API créée dans le tableau de bord).
 - Chaque clé API a des permissions choisies à la création et immuables : Envoi (POST /v1/emails), Lecture (journal des envois, domaines, historique des crédits) et Gestion des domaines (ajouter et vérifier un domaine, jamais le supprimer, 10 ajouts par heure, clés valables pour tous les domaines uniquement). Une clé a au moins une permission.
 - Une clé sans la permission requise reçoit une erreur 403 (code SEND_NOT_ALLOWED pour l'envoi).

@@ -12,6 +12,7 @@ import ScopePicker, {
   scopeToBody,
   type ScopeValue,
 } from "@/components/dashboard/ScopePicker";
+import CopyBlock from "@/components/mcp/CopyBlock";
 import McpConfigPanel from "@/components/mcp/McpConfigPanel";
 import { api, ApiError } from "@/lib/api";
 import { formatDateTimeShortFr } from "@/lib/format";
@@ -294,19 +295,8 @@ export default function DashboardAssistantsIaPage() {
               <PermissionBadges apiKey={revealedKey as ApiKeySummary} />
             </div>
           )}
-          <div className="mb-4 flex min-w-0 flex-col gap-2 rounded-lg border border-white/[0.09] bg-[#0E1013] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <code className="min-w-0 flex-1 truncate font-mono text-[14px] text-[#EDEEF0]">
-              {revealedSecret.data.key}
-            </code>
-            <button
-              type="button"
-              onClick={() =>
-                navigator.clipboard.writeText(revealedSecret.data.key)
-              }
-              className="shrink-0 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#EDEEF0] transition-opacity hover:opacity-90"
-            >
-              Copier
-            </button>
+          <div className="mb-4">
+            <CopyBlock code={revealedSecret.data.key} label="Clé API" />
           </div>
           {revealedSecret.kind === "rotated" && (
             <p className="mb-4 rounded-lg border border-[#E5484D]/30 bg-[#E5484D]/10 px-3.5 py-2.5 text-[13px] text-[#FF9592]">
