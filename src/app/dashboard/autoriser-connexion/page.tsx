@@ -49,10 +49,7 @@ function Consent() {
   const [canManageDomains, setCanManageDomains] = useState(true);
 
   useEffect(() => {
-    if (!requestId) {
-      setLoadError("Lien de connexion incomplet. Relancez la connexion depuis votre application.");
-      return;
-    }
+    if (!requestId) return;
     let cancelled = false;
     api
       .get<ConsentView>(`/v1/oauth/requests/${encodeURIComponent(requestId)}`)
@@ -77,6 +74,9 @@ function Consent() {
     };
   }, [requestId]);
 
+  const shownLoadError = requestId
+    ? loadError
+    : "Lien de connexion incomplet. Relancez la connexion depuis votre application.";
   const noPermission = !canRead && !canSend && !canManageDomains;
 
   async function decide(action: "approve" | "deny") {
@@ -111,9 +111,9 @@ function Consent() {
         Une application demande l&apos;accès à votre compte Zendou.
       </p>
 
-      {loadError && (
+      {shownLoadError && (
         <p className="rounded-lg border border-[#E5484D]/30 bg-[#E5484D]/10 px-3.5 py-2.5 text-[13px] text-[#FF9592]">
-          {loadError}
+          {shownLoadError}
         </p>
       )}
 
