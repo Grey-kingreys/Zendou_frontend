@@ -575,6 +575,44 @@ export default function McpPage() {
         <code>X-*</code> (hors <code>X-SES-*</code>), en ASCII imprimable.
       </p>
 
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Enregistrements DNS prêts à copier
+      </h3>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        <code>add_domain</code> et <code>get_domain</code> présentent chaque
+        enregistrement séparément, pour copier chaque valeur d&rsquo;un clic :
+        son numéro, son type et sa priorité en texte, puis le nom dans son
+        propre bloc, puis la valeur dans son propre bloc. Les DKIM (requis)
+        viennent d&rsquo;abord, puis le MX, le SPF et le DMARC (recommandés),
+        avec leur rôle et leur note. Le nom est donné relatif à votre zone DNS
+        (<code>bounce.demo</code> pour <code>bounce.demo.kingreys.fr</code>,
+        ou <code>@</code> pour la racine de la zone), et le nom complet est
+        rappelé en texte.
+      </p>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        La zone est déduite de la liste publique des suffixes. Si votre zone
+        DNS est le domaine lui-même, utilisez le nom complet. Exemple pour le
+        MX du domaine <code>demo.kingreys.fr</code> :
+      </p>
+      <p className="mb-2 text-[15px] leading-[1.7] text-[#C5CACF]">
+        Enregistrement 4 : MX, priorité 10
+      </p>
+      <div className="mb-3">
+        <CodeBlock code="bounce.demo" label="Nom (nom complet : bounce.demo.kingreys.fr)" />
+      </div>
+      <div className="mb-3">
+        <CodeBlock code="feedback-smtp.eu-west-1.amazonses.com" label="Valeur" />
+      </div>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Rôle : MX, suivi de sa note.
+      </p>
+      <div className="mb-10">
+        <Callout variant="info" title="Chez Cloudflare">
+          Mettez les CNAME en mode «&nbsp;DNS only&nbsp;» (nuage gris) : un
+          CNAME proxifié (nuage orange) empêche la vérification.
+        </Callout>
+      </div>
+
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Sécurité
       </h2>
