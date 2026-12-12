@@ -10,6 +10,7 @@ interface ConsentView {
   clientName: string;
   redirectHost: string;
   isLoopback: boolean;
+  verifiedClient: boolean;
   requested: {
     canRead: boolean;
     canSend: boolean;
@@ -122,6 +123,13 @@ function Consent() {
           <p className="mb-1 font-heading text-base font-semibold text-[#EDEEF0] break-words">
             {view.clientName}
           </p>
+          {!view.verifiedClient && (
+            <p className="mb-3 rounded-lg border border-[#F5A623]/30 bg-[#F5A623]/10 px-3.5 py-2.5 text-[13px] text-[#F5C177]">
+              Application non vérifiée : son nom est déclaré par l&apos;application elle-même et peut
+              imiter un service connu. N&apos;autorisez que si vous reconnaissez l&apos;adresse de retour
+              ci-dessous et que vous venez de lancer cette connexion.
+            </p>
+          )}
           <p className="mb-4 text-[13.5px] text-[#9BA1A8]">
             Après votre accord, vous serez renvoyé vers{" "}
             <span className="font-medium text-[#EDEEF0] break-all">{view.redirectHost}</span>.
