@@ -9,9 +9,22 @@ import DocsTable from "@/components/docs/DocsTable";
 export const metadata: Metadata = {
   title: "Serveur MCP - Documentation Zendou",
   description:
-    "Connecter Claude Desktop, Claude Code ou Cursor à Zendou avec le serveur MCP : envoyer un email, lire son solde, consulter le journal des envois et l'état des domaines.",
+    "Connecter claude.ai, Claude Desktop, Claude Code ou Cursor à Zendou avec le serveur MCP en ligne (OAuth ou clé API) ou le paquet local : envoyer un email, lire son solde, consulter le journal des envois et l'état des domaines.",
   alternates: { canonical: "/docs/mcp" },
 };
+
+const REMOTE_CLAUDE_CODE_OAUTH = `claude mcp add --transport http zendou https://api.zendou.app/mcp`;
+
+const REMOTE_CLAUDE_CODE_KEY = `claude mcp add --transport http zendou https://api.zendou.app/mcp --header "Authorization: Bearer zd_live_VOTRE_CLE"`;
+
+const REMOTE_CURSOR_JSON = `{
+  "mcpServers": {
+    "zendou": {
+      "url": "https://api.zendou.app/mcp",
+      "headers": { "Authorization": "Bearer zd_live_VOTRE_CLE" }
+    }
+  }
+}`;
 
 const CLAUDE_CODE_CLI = `claude mcp add --env ZENDOU_API_KEY=zd_live_VOTRE_CLE --transport stdio zendou -- npx -y @zendou/mcp`;
 
@@ -178,16 +191,129 @@ export default function McpPage() {
       <PageHeader
         eyebrow="INTÉGRATIONS"
         title="Serveur MCP"
-        description="Le serveur MCP de Zendou permet à votre assistant IA (Claude Desktop, Claude Code, Cursor, tout client MCP) d'envoyer un email, de consulter votre solde, de relire le journal des envois et de vérifier l'état de vos domaines."
+        description="Le serveur MCP de Zendou permet à votre assistant IA (claude.ai, Claude Desktop, Claude Code, Cursor, tout client MCP) d'envoyer un email, de consulter votre solde, de relire le journal des envois et de vérifier l'état de vos domaines."
       />
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
-        Qu&rsquo;est-ce que le serveur MCP Zendou&nbsp;?
+        Serveur en ligne (recommandé)
+      </h2>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        L&rsquo;API Zendou sert un serveur MCP distant à l&rsquo;adresse{" "}
+        <code className="[overflow-wrap:anywhere]">https://api.zendou.app/mcp</code>{" "}
+        (transport Streamable HTTP, sans état). Il expose les mêmes neuf
+        outils et les mêmes instructions que le paquet local. Rien à
+        installer : vous ajoutez l&rsquo;URL dans votre client.
+      </p>
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Deux façons de s&rsquo;authentifier
+      </h3>
+      <ul className="mb-6 flex flex-col gap-3">
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>OAuth (aucune clé à copier).</strong> Le client découvre
+            le serveur d&rsquo;autorisation, s&rsquo;enregistre, puis ouvre
+            votre navigateur sur la page Zendou{" "}
+            <code className="[overflow-wrap:anywhere]">/dashboard/autoriser-connexion</code>.
+          </span>
+        </li>
+        <li className="flex gap-3 text-[14px] leading-relaxed text-[#C5CACF]">
+          <span className="text-[#35D07F]">✓</span>
+          <span>
+            <strong>Clé API dans l&rsquo;en-tête.</strong>{" "}
+            <code className="[overflow-wrap:anywhere]">Authorization: Bearer zd_live_...</code>{" "}
+            pour les clients qui acceptent des en-têtes.
+          </span>
+        </li>
+      </ul>
+
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Configurations
+      </h3>
+      <p className="mb-6 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Remplacez <code className="[overflow-wrap:anywhere]">zd_live_VOTRE_CLE</code> par votre clé
+        lorsque vous utilisez l&rsquo;en-tête.
+      </p>
+
+      <ConfigBlock
+        title="claude.ai (web) et Claude Desktop"
+        intro={
+          <>
+            Dans <strong>Paramètres</strong>, puis <strong>Connecteurs</strong>,
+            choisissez «&nbsp;Ajouter un connecteur personnalisé&nbsp;»,
+            saisissez le nom <code>Zendou</code> et l&rsquo;URL ci-dessous, puis
+            cliquez sur «&nbsp;Connecter&nbsp;». La connexion se fait par
+            OAuth : aucune clé à coller.
+          </>
+        }
+      >
+        <CodeBlock code="https://api.zendou.app/mcp" label="URL du connecteur" />
+      </ConfigBlock>
+
+      <ConfigBlock
+        title="Claude Code"
+        intro={
+          <>
+            Avec OAuth, ajoutez le serveur, puis, dans une session, tapez{" "}
+            <code>/mcp</code>, choisissez <code>zendou</code> et{" "}
+            <strong>Authenticate</strong>&nbsp;:
+          </>
+        }
+      >
+        <CodeBlock code={REMOTE_CLAUDE_CODE_OAUTH} label="Terminal" />
+        <p className="text-[15px] leading-[1.7] text-[#9BA1A8]">
+          Avec une clé API dans l&rsquo;en-tête&nbsp;:
+        </p>
+        <CodeBlock code={REMOTE_CLAUDE_CODE_KEY} label="Terminal" />
+      </ConfigBlock>
+
+      <ConfigBlock
+        title="Cursor"
+        intro={
+          <>
+            Avec une clé API, dans <code>.cursor/mcp.json</code> (projet) ou{" "}
+            <code>~/.cursor/mcp.json</code> (global)&nbsp;:
+          </>
+        }
+      >
+        <CodeBlock code={REMOTE_CURSOR_JSON} label=".cursor/mcp.json" />
+      </ConfigBlock>
+
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        La page d&rsquo;autorisation
+      </h3>
+      <p className="mb-3 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        En OAuth, la page{" "}
+        <code className="[overflow-wrap:anywhere]">/dashboard/autoriser-connexion</code>{" "}
+        exige que vous soyez connecté avec un compte confirmé. Elle affiche le
+        nom de l&rsquo;application, l&rsquo;hôte de retour et, si
+        l&rsquo;application n&rsquo;est pas vérifiée, un avertissement. Vous y
+        cochez les permissions accordées : <strong>Lecture</strong>,{" "}
+        <strong>Gestion des domaines</strong> et <strong>Envoi</strong>.
+        «&nbsp;Envoi&nbsp;» n&rsquo;est jamais pré-coché.
+      </p>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Autoriser crée une clé API à usage MCP, nommée «&nbsp;nom de
+        l&rsquo;application (connexion OAuth)&nbsp;». Chaque nouvelle
+        autorisation crée une nouvelle clé.
+      </p>
+      <div className="mb-10">
+        <Callout variant="info" title="Couper l'accès">
+          La clé est visible et révocable dans la page{" "}
+          <strong>Assistants IA (MCP)</strong> du tableau de bord. La révoquer
+          coupe la connexion.
+        </Callout>
+      </div>
+
+      <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
+        Paquet local (stdio)
       </h2>
       <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
         MCP (Model Context Protocol) est un protocole qui permet à un
-        assistant IA d&rsquo;utiliser des outils externes. Le serveur MCP
-        Zendou tourne <strong>sur votre machine</strong>, avec votre clé API.
+        assistant IA d&rsquo;utiliser des outils externes. Le paquet{" "}
+        <code>@zendou/mcp</code> reste valable pour les clients stdio, ou pour
+        ne rien faire transiter par un connecteur : il tourne{" "}
+        <strong>sur votre machine</strong>, avec votre clé API.
         Il ne fait que traduire les demandes de l&rsquo;assistant en appels à
         l&rsquo;API publique de Zendou : toutes les règles (domaine vérifié,
         portée de la clé, crédits) restent appliquées par le serveur Zendou.
@@ -448,6 +574,44 @@ export default function McpPage() {
         <code>List-Unsubscribe</code>, <code>List-Unsubscribe-Post</code> et{" "}
         <code>X-*</code> (hors <code>X-SES-*</code>), en ASCII imprimable.
       </p>
+
+      <h3 className="mb-3 font-heading text-base font-semibold text-[#EDEEF0]">
+        Enregistrements DNS prêts à copier
+      </h3>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        <code>add_domain</code> et <code>get_domain</code> présentent chaque
+        enregistrement séparément, pour copier chaque valeur d&rsquo;un clic :
+        son numéro, son type et sa priorité en texte, puis le nom dans son
+        propre bloc, puis la valeur dans son propre bloc. Les DKIM (requis)
+        viennent d&rsquo;abord, puis le MX, le SPF et le DMARC (recommandés),
+        avec leur rôle et leur note. Le nom est donné relatif à votre zone DNS
+        (<code>bounce.demo</code> pour <code>bounce.demo.kingreys.fr</code>,
+        ou <code>@</code> pour la racine de la zone), et le nom complet est
+        rappelé en texte.
+      </p>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        La zone est déduite de la liste publique des suffixes. Si votre zone
+        DNS est le domaine lui-même, utilisez le nom complet. Exemple pour le
+        MX du domaine <code>demo.kingreys.fr</code> :
+      </p>
+      <p className="mb-2 text-[15px] leading-[1.7] text-[#C5CACF]">
+        Enregistrement 4 : MX, priorité 10
+      </p>
+      <div className="mb-3">
+        <CodeBlock code="bounce.demo" label="Nom (nom complet : bounce.demo.kingreys.fr)" />
+      </div>
+      <div className="mb-3">
+        <CodeBlock code="feedback-smtp.eu-west-1.amazonses.com" label="Valeur" />
+      </div>
+      <p className="mb-4 text-[15px] leading-[1.7] text-[#9BA1A8]">
+        Rôle : MX, suivi de sa note.
+      </p>
+      <div className="mb-10">
+        <Callout variant="info" title="Chez Cloudflare">
+          Mettez les CNAME en mode «&nbsp;DNS only&nbsp;» (nuage gris) : un
+          CNAME proxifié (nuage orange) empêche la vérification.
+        </Callout>
+      </div>
 
       <h2 className="mb-4 font-heading text-xl font-semibold text-[#EDEEF0]">
         Sécurité

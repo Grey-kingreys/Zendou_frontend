@@ -1,5 +1,6 @@
 /**
- * Configurations du serveur MCP `@zendou/mcp` prêtes à coller, clé incluse.
+ * Configurations du serveur MCP (en ligne et paquet `@zendou/mcp`) prêtes à
+ * coller, clé incluse.
  * Elles reprennent EXACTEMENT les formats de `mcp/README.md` (section
  * « Configuration des clients »). Aucune URL d'API : la valeur par défaut du
  * paquet est la production.
@@ -7,6 +8,31 @@
 
 /** Clé factice des exemples de la documentation. */
 export const PLACEHOLDER_KEY = "zd_live_VOTRE_CLE";
+
+/** Serveur MCP en ligne (transport Streamable HTTP, sans état). */
+export const MCP_REMOTE_URL = "https://api.zendou.app/mcp";
+
+/** Claude Code, serveur en ligne, connexion OAuth (aucune clé à copier). */
+export function claudeCodeRemoteOAuthCommand(): string {
+  return `claude mcp add --transport http zendou ${MCP_REMOTE_URL}`;
+}
+
+/** Claude Code, serveur en ligne, clé API dans l'en-tête Authorization. */
+export function claudeCodeRemoteCommand(key: string): string {
+  return `claude mcp add --transport http zendou ${MCP_REMOTE_URL} --header "Authorization: Bearer ${key}"`;
+}
+
+/** Cursor, serveur en ligne, clé API dans l'en-tête Authorization. */
+export function cursorRemoteConfig(key: string): string {
+  return `{
+  "mcpServers": {
+    "zendou": {
+      "url": "${MCP_REMOTE_URL}",
+      "headers": { "Authorization": "Bearer ${key}" }
+    }
+  }
+}`;
+}
 
 export function claudeDesktopConfig(key: string): string {
   return `{

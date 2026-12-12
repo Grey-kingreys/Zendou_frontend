@@ -25,7 +25,7 @@ const DOC_SUMMARIES: Record<(typeof docsNavItems)[number]["href"], string> = {
   "/docs/relais-smtp":
     "Envoyer par SMTP avec des identifiants dédiés, pour les outils qui ne parlent pas HTTP.",
   "/docs/mcp":
-    "Connecter Claude Desktop, Claude Code ou Cursor à Zendou, outils et sécurité.",
+    "Connecter claude.ai, Claude Desktop, Claude Code ou Cursor à Zendou (serveur en ligne ou paquet local), outils et sécurité.",
   "/docs/erreurs":
     "Tous les codes HTTP de l'API, la forme du corps d'erreur et les codes machine de POST /v1/emails.",
   "/docs/facturation":
@@ -57,7 +57,7 @@ ${docLines.join("\n")}
 - Authentification : en-tête Authorization: Bearer zd_live_... (clé API créée dans le tableau de bord).
 - Chaque clé API a des permissions choisies à la création et immuables : Envoi (POST /v1/emails), Lecture (journal des envois, domaines, historique des crédits) et Gestion des domaines (ajouter et vérifier un domaine, jamais le supprimer, 10 ajouts par heure, clés valables pour tous les domaines uniquement). Une clé a au moins une permission.
 - Une clé sans la permission requise reçoit une erreur 403 (code SEND_NOT_ALLOWED pour l'envoi).
-- Le serveur MCP @zendou/mcp (npx -y @zendou/mcp, variable ZENDOU_API_KEY) donne à un assistant IA les outils send_email, get_balance, list_emails, get_email, list_domains, get_domain, get_credit_history, add_domain et verify_domain. Pour un assistant, préférez une clé en lecture seule, et ne donnez l'envoi que si chaque envoi est validé par un humain.
+- Le serveur MCP en ligne https://api.zendou.app/mcp (Streamable HTTP) s'utilise par OAuth (aucune clé à copier) ou avec une clé API dans l'en-tête Authorization: Bearer zd_live_.... Le paquet local @zendou/mcp (npx -y @zendou/mcp, variable ZENDOU_API_KEY) en est l'alternative pour les clients stdio. Les deux donnent à un assistant IA les outils send_email, get_balance, list_emails, get_email, list_domains, get_domain, get_credit_history, add_domain et verify_domain. Pour un assistant, préférez une clé en lecture seule, et ne donnez l'envoi que si chaque envoi est validé par un humain.
 
 ## Optionnel
 
