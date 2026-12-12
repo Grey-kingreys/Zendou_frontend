@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import {
+  MCP_REMOTE_URL,
   claudeCodeCommand,
+  claudeCodeRemoteCommand,
+  claudeCodeRemoteOAuthCommand,
+  cursorRemoteConfig,
   claudeDesktopConfig,
   cursorConfig,
   graphicalFormFields,
@@ -19,6 +23,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const NOTE = "text-[13px] leading-relaxed text-[#9BA1A8] text-pretty";
+const SUBTITLE = "text-[12px] font-medium text-[#C5CACF]";
 
 /**
  * Configuration du serveur MCP prête à copier, clé incluse, par client.
@@ -30,6 +35,13 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
 
   return (
     <div className="min-w-0">
+      <p className="mb-4 rounded-lg border border-[#5B7CFA]/30 bg-[#5B7CFA]/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-[#C5CACF]">
+        <strong>claude.ai / Claude Desktop :</strong> ajoutez un connecteur
+        personnalisé avec l&rsquo;URL{" "}
+        <code className="[overflow-wrap:anywhere]">{MCP_REMOTE_URL}</code>,
+        aucune clé à coller. Les configurations ci-dessous utilisent le
+        serveur en ligne avec votre clé ; le paquet local reste disponible.
+      </p>
       <div
         role="tablist"
         aria-label="Client MCP"
@@ -63,6 +75,15 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
       >
         {active === "desktop" && (
           <>
+            <p className={NOTE}>
+              <strong>Serveur en ligne (recommandé) :</strong> Paramètres,
+              Connecteurs, «&nbsp;Ajouter un connecteur personnalisé&nbsp;»,
+              nom <code>Zendou</code>, URL{" "}
+              <code className="[overflow-wrap:anywhere]">{MCP_REMOTE_URL}</code>
+              , puis «&nbsp;Connecter&nbsp;». La connexion se fait par OAuth :
+              aucune clé à coller.
+            </p>
+            <p className={SUBTITLE}>Paquet local (stdio)</p>
             <p className={NOTE}>
               Dans le menu <strong>Claude</strong> de la barre de menus du
               système (et non dans les réglages de la fenêtre), choisissez{" "}
@@ -102,6 +123,21 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
 
         {active === "code" && (
           <>
+            <p className={SUBTITLE}>Serveur en ligne, avec votre clé</p>
+            <CopyBlock
+              code={claudeCodeRemoteCommand(apiKey)}
+              label="Terminal"
+            />
+            <p className={SUBTITLE}>Serveur en ligne, connexion OAuth</p>
+            <CopyBlock
+              code={claudeCodeRemoteOAuthCommand()}
+              label="Terminal"
+            />
+            <p className={NOTE}>
+              Puis, dans une session, tapez <code>/mcp</code>, choisissez{" "}
+              <code>zendou</code> et <strong>Authenticate</strong>.
+            </p>
+            <p className={SUBTITLE}>Paquet local (stdio)</p>
             <p className={NOTE}>
               Dans un terminal :
             </p>
@@ -126,6 +162,9 @@ export default function McpConfigPanel({ apiKey }: { apiKey: string }) {
               (global) et ne committez jamais{" "}
               <code className="[overflow-wrap:anywhere]">.cursor/mcp.json</code>.
             </p>
+            <p className={SUBTITLE}>Serveur en ligne</p>
+            <CopyBlock code={cursorRemoteConfig(apiKey)} label="mcp.json" />
+            <p className={SUBTITLE}>Paquet local (stdio)</p>
             <CopyBlock code={cursorConfig(apiKey)} label="mcp.json" />
           </>
         )}
